@@ -2,6 +2,7 @@
 
 namespace rnd {
   namespace {
+    static s16 framesToWaitForTimeTag = 15;
     constexpr s16 townPerfectScore = 50;
     constexpr s16 swampPerfectScore = 0x884;
 
@@ -23,6 +24,22 @@ namespace rnd {
     }
   }  // namespace
 
+  bool EnSyatekiMan_NeedToQueueHeartPiece(ItemOverride_Key* key) {
+    game::SaveData& save = game::GetCommonData().save;
+    if ((key->scene == static_cast<u8>(game::SceneId::ShootingGalleryTown) ||
+         key->scene == static_cast<u8>(game::SceneId::ShootingGallerySwamp)) &&
+        save.time >= 0xEAAC && key->flag == heartPieceFlag) {
+      if (framesToWaitForTimeTag != 0) {
+        framesToWaitForTimeTag--;
+        return true;
+      } else if (framesToWaitForTimeTag <= 0) {
+        framesToWaitForTimeTag = 15;
+        return false;
+      }
+    }
+    return false;
+  }
+
   extern "C" {
   // Vanilla pays the quiver for the first good score and the heart piece only for a later perfect one. A perfect score
   // that pays the quiver pays the heart piece as well; the heart piece is marked received so it can't be paid twice.
@@ -32,8 +49,14 @@ namespace rnd {
         save.week_event_reg_59.WEEKEVENTREG_RECEIVED_TOWN_SHOOTING_GALLERY_QUIVER_UPGRADE ||
         save.week_event_reg_32.WEEKEVENTREG_RECEIVED_TOWN_SHOOTING_GALLERY_HEART_PIECE)
       return;
-    if (PushHeartPiece(game::SceneId::ShootingGalleryTown))
+    // man->result_text_id = 0x407;
+    // man->next_fn = reinterpret_cast<game::act::MainFunc*>(0x3E4EA0);
+    if (PushHeartPiece(game::SceneId::ShootingGalleryTown)) {
       save.week_event_reg_32.WEEKEVENTREG_RECEIVED_TOWN_SHOOTING_GALLERY_HEART_PIECE = 1;
+      rnd::util::GetPointer<void(game::GlobalContext*, int, int)>(0x2204ec)(GetContext().gctx, 0xF4, -1);
+      rnd::util::GetPointer<void(game::GlobalContext*, int, int)>(0x2204ec)(GetContext().gctx, 0xF5, -1);
+      rnd::util::GetPointer<void(game::GlobalContext*, int, int)>(0x2204ec)(GetContext().gctx, 0x14, 0xC);
+    }
   }
 
   void EnSyatekiMan_SwampPerfectBonus(EnSyatekiMan* man) {
