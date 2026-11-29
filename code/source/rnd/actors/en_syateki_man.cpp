@@ -65,8 +65,12 @@ namespace rnd {
         save.week_event_reg_59.WEEKEVENTREG_RECEIVED_SWAMP_SHOOTING_GALLERY_QUIVER_UPGRADE ||
         save.week_event_reg_32.WEEKEVENTREG_RECEIVED_SWAMP_SHOOTING_GALLERY_HEART_PIECE)
       return;
-    if (PushHeartPiece(game::SceneId::ShootingGallerySwamp))
+    if (PushHeartPiece(game::SceneId::ShootingGallerySwamp)) {
       save.week_event_reg_32.WEEKEVENTREG_RECEIVED_SWAMP_SHOOTING_GALLERY_HEART_PIECE = 1;
+      rnd::util::GetPointer<void(game::GlobalContext*, int, int)>(0x2204ec)(GetContext().gctx, 0x6E, -1);
+      rnd::util::GetPointer<void(game::GlobalContext*, int, int)>(0x2204ec)(GetContext().gctx, 0x6F, -1);
+      rnd::util::GetPointer<void(game::GlobalContext*, int, int)>(0x2204ec)(GetContext().gctx, 0x15, 0xC);
+    }
   }
   }
 }  // namespace rnd
