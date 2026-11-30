@@ -218,11 +218,6 @@ namespace rnd {
       // Edge case - Timetag kicks us out of minigames if the time is after 10pm.
       // If we have a pending item from swamp gallery or shooting gallery from a double
       // item get, delay it by 15 frames, only after 10pm.
-
-#if defined ENABLE_DEBUG || defined DEBUG_PRINT
-      util::Print("%s: Scene %#04x flag is %#04x time is %#04x", __func__, override.key.scene, override.key.flag,
-                  game::GetCommonData().save.time);
-#endif
       if (EnSyatekiMan_NeedToQueueHeartPiece(&override.key)) {
         return;
       }

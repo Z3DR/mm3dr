@@ -701,10 +701,6 @@ SECTIONS{
     *(.patch_EnSyatekiManTownPerfectBonus)
   }
 
-  /*.patch_EnSyatekiManRepeatBonusGiveItem 0x3E5080 : {
-    *(.patch_EnSyatekiManRepeatBonusGiveItem)
-  }*/
-
   .patch_OverrideArcheryTownQuiverLimit 0x3E50B8 : {
     *(.patch_OverrideArcheryTownQuiverLimit)
   }
