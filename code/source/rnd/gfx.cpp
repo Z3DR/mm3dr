@@ -1158,7 +1158,7 @@ namespace rnd {
 
   static u8 openingButton() {
     return (gSettingsContext.customIngameSpoilerButton != 0 &&
-            rInputCtx.cur.val == gSettingsContext.customIngameSpoilerButton);
+            rInputCtx.pressed.val == gSettingsContext.customIngameSpoilerButton);
   }
 
   extern "C" {

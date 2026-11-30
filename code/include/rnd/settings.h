@@ -471,7 +471,12 @@ namespace rnd {
     u32 customItemButton;
     u32 customMaskButton;
     u32 customNotebookButton;
+#ifdef ENABLE_DEBUG
+    u32 customIngameSpoilerButton = 4;
+#else
     u32 customIngameSpoilerButton;
+#endif
+
     // Extra MM Settings
     u8 blastMaskCooldown;
 
