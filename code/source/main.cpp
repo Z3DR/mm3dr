@@ -141,43 +141,55 @@ namespace rnd {
     if (!gctx || gctx->type != game::StateType::Play)
       return;
 
-    const u32 pressedButtons = gctx->pad_state.input.buttons.flags;
+    const bool maskButtonCombo =
+        gSettingsContext.customMaskButton != 0 &&
+        gctx->pad_state.input.new_buttons.IsSet(static_cast<game::pad::Button>(gSettingsContext.customMaskButton));
+
+    const bool itemButtonCombo =
+        gSettingsContext.customItemButton != 0 &&
+        gctx->pad_state.input.new_buttons.IsSet(static_cast<game::pad::Button>(gSettingsContext.customItemButton));
+
+    const bool notebookCombo =
+        gSettingsContext.customNotebookButton != 0 &&
+        gctx->pad_state.input.new_buttons.IsSet(static_cast<game::pad::Button>(gSettingsContext.customNotebookButton));
+
+    const bool mapCombo =
+        gSettingsContext.customMapButton != 0 &&
+        gctx->pad_state.input.new_buttons.IsSet(static_cast<game::pad::Button>(gSettingsContext.customMapButton));
+
+    const bool defaultNotebookCombo = (gSettingsContext.customIngameSpoilerButton != 4 &&
+                                       gctx->pad_state.input.new_buttons.IsSet(game::pad::Button::Select)) ||
+                                      (gSettingsContext.customIngameSpoilerButton != 8 &&
+                                       gctx->pad_state.input.new_buttons.IsSet(game::pad::Button::Start));
+
 #if defined ENABLE_DEBUG || defined DEBUG_PRINT
     auto& cdata = game::GetCommonData();
     auto& save = cdata.save;
+    const u32 pressedButtons = gctx->pad_state.input.new_buttons.flags;
     // auto* link = gctx->GetPlayerActor();
     if (pressedButtons == (u32)game::pad::Button::ZR) {
       rnd::util::Print("%s: Current time is %#12x\n", __func__, save.time);
     } else if (pressedButtons == (u32)game::pad::Button::ZL) {
       rnd::util::Print("%s: weekeventreg value %u gExtSaveData.givenItemChecks.enZogGivenItem value %u \n", __func__,
                        save.week_event_reg_132.WEEKEVENTREG_132_40, (u8)gExtSaveData.givenItemChecks.enZogGivenItem);
-      // save.week_event_reg_55.WEEKEVENTREG_132_40 = 0;
-      game::GiveItem(game::ItemId::MysteryMilk);
-      /*save.inventory.woodfall_temple_keys = 2;
-      save.inventory.snowhead_temple_keys = 5;
-      save.inventory.great_bay_temple_keys = 5;
-      save.inventory.stone_tower_temple_keys = 5;
-      save.inventory.stone_tower_dungeon_items.map = 1;*/
-      // save.week_event_reg_01.WEEKEVENTREG_ENTERED_WOODFALL_TEMPLE = 0;
     }
 #endif
-    if (gSettingsContext.customMaskButton != 0 && pressedButtons == gSettingsContext.customMaskButton) {
+    if (maskButtonCombo) {
       game::ui::OpenScreen(game::ui::ScreenType::Masks);
-    } else if (gSettingsContext.customItemButton != 0 && pressedButtons == gSettingsContext.customItemButton) {
+    } else if (itemButtonCombo) {
       game::ui::OpenScreen(game::ui::ScreenType::Items);
-    } else if (gSettingsContext.customNotebookButton != 0 && pressedButtons == gSettingsContext.customNotebookButton) {
+    } else if (notebookCombo) {
       if (game::GetCommonData().save.inventory.collect_register.bombers_notebook != 0)
         game::ui::OpenScreen(game::ui::ScreenType::Schedule);
       else
         game::ui::OpenScreen(game::ui::ScreenType::Items);
-    } else if (gSettingsContext.customMapButton != 0 && pressedButtons == gSettingsContext.customMapButton) {
+    } else if (mapCombo) {
       // Clear map screen type. (Needed because the screen could be in "soaring" mode.)
       util::Write<u8>(game::ui::GetScreen(game::ui::ScreenType::Map), 0x78E, 0);
       game::ui::OpenScreen(game::ui::ScreenType::Map);
       gctx->pad_state.input.buttons.Clear(game::pad::Button::Select);
       gctx->pad_state.input.new_buttons.Clear(game::pad::Button::Select);
-    } else if ((gSettingsContext.customIngameSpoilerButton != 4 && pressedButtons == (u32)game::pad::Button::Select) ||
-               (gSettingsContext.customIngameSpoilerButton != 8 && pressedButtons == (u32)game::pad::Button::Start)) {
+    } else if (defaultNotebookCombo) {
       if (game::GetCommonData().save.inventory.collect_register.bombers_notebook != 0)
         game::ui::OpenScreen(game::ui::ScreenType::Schedule);
       else
