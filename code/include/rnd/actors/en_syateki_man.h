@@ -24,6 +24,8 @@ namespace rnd {
   static_assert(offsetof(EnSyatekiMan, field_ACE) == 0xACE);
   static_assert(sizeof(EnSyatekiMan) == 0xAD4);
 
+  bool EnSyatekiMan_NeedToQueueHeartPiece(ItemOverride_Key*);
+
   extern "C" {
   void EnSyatekiMan_TownPerfectBonus(EnSyatekiMan*);
   void EnSyatekiMan_SwampPerfectBonus(EnSyatekiMan*);

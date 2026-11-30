@@ -102,6 +102,7 @@ namespace game::act {
       ZTargetingWithoutTarget = 0x20000,
       InAir = 0x40000,
       Unk80000 = 0x80000,
+      Unk080000 = 0x080000,
       FirstPersonMode = 0x100000,
       Unk200000 = 0x200000,
       Shielding = 0x400000,
