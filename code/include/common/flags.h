@@ -39,6 +39,20 @@ namespace rnd {
 
     constexpr bool IsSet(FlagType v) const { return (flags & std::underlying_type_t<FlagType>(v)) != 0; }
 
+    constexpr bool AreAllBitsSet(FlagType mask) const {
+      const auto m = std::underlying_type_t<FlagType>(mask);
+      return m != 0 && (flags & m) == m;
+    }
+
+    // At least one bit of `mask` is set.
+    constexpr bool IsAnyBitSet(FlagType mask) const { return (flags & std::underlying_type_t<FlagType>(mask)) != 0; }
+
+    // `this` is the held buttons, `fresh` is the newly pressed buttons.
+    // True when every button in `mask` is held and at least one was newly pressed.
+    constexpr bool IsComboPressed(const Flags& fresh, FlagType mask) const {
+      return AreAllBitsSet(mask) && fresh.IsAnyBitSet(mask);
+    }
+
     constexpr bool TestAndClear(FlagType v) {
       if (!IsSet(v))
         return false;

@@ -137,66 +137,99 @@ namespace rnd {
   }
 
   void readPadInput() {
-    auto* gctx = GetContext().gctx;
+    game::GlobalContext* gctx = GetContext().gctx;
     if (!gctx || gctx->type != game::StateType::Play)
       return;
 
-    const bool maskButtonCombo =
-        gSettingsContext.customMaskButton != 0 &&
-        gctx->pad_state.input.new_buttons.IsSet(static_cast<game::pad::Button>(gSettingsContext.customMaskButton));
+    using Button = game::pad::Button;
+    game::pad::State::Input& input = gctx->pad_state.input;
 
-    const bool itemButtonCombo =
-        gSettingsContext.customItemButton != 0 &&
-        gctx->pad_state.input.new_buttons.IsSet(static_cast<game::pad::Button>(gSettingsContext.customItemButton));
+    const rnd::Flags<Button>& held = input.buttons;
+    const rnd::Flags<Button>& fresh = input.new_buttons;
 
-    const bool notebookCombo =
-        gSettingsContext.customNotebookButton != 0 &&
-        gctx->pad_state.input.new_buttons.IsSet(static_cast<game::pad::Button>(gSettingsContext.customNotebookButton));
+    auto toButton = [](u32 mask) { return static_cast<Button>(mask); };
+    auto comboPressed = [&](u32 mask) { return mask != 0 && held.IsComboPressed(fresh, toButton(mask)); };
 
-    const bool mapCombo =
-        gSettingsContext.customMapButton != 0 &&
-        gctx->pad_state.input.new_buttons.IsSet(static_cast<game::pad::Button>(gSettingsContext.customMapButton));
-
-    const bool defaultNotebookCombo = (gSettingsContext.customIngameSpoilerButton != 4 &&
-                                       gctx->pad_state.input.new_buttons.IsSet(game::pad::Button::Select)) ||
-                                      (gSettingsContext.customIngameSpoilerButton != 8 &&
-                                       gctx->pad_state.input.new_buttons.IsSet(game::pad::Button::Start));
-
-#if defined ENABLE_DEBUG || defined DEBUG_PRINT
-    auto& cdata = game::GetCommonData();
-    auto& save = cdata.save;
-    const u32 pressedButtons = gctx->pad_state.input.new_buttons.flags;
-    // auto* link = gctx->GetPlayerActor();
-    if (pressedButtons == (u32)game::pad::Button::ZR) {
-      rnd::util::Print("%s: Current time is %#12x\n", __func__, save.time);
-    } else if (pressedButtons == (u32)game::pad::Button::ZL) {
-      rnd::util::Print("%s: weekeventreg value %u gExtSaveData.givenItemChecks.enZogGivenItem value %u \n", __func__,
-                       save.week_event_reg_132.WEEKEVENTREG_132_40, (u8)gExtSaveData.givenItemChecks.enZogGivenItem);
-    }
-#endif
-    if (maskButtonCombo) {
-      game::ui::OpenScreen(game::ui::ScreenType::Masks);
-    } else if (itemButtonCombo) {
-      game::ui::OpenScreen(game::ui::ScreenType::Items);
-    } else if (notebookCombo) {
+    auto openNotebookOrItems = [] {
       if (game::GetCommonData().save.inventory.collect_register.bombers_notebook != 0)
         game::ui::OpenScreen(game::ui::ScreenType::Schedule);
       else
         game::ui::OpenScreen(game::ui::ScreenType::Items);
-    } else if (mapCombo) {
+    };
+
+    auto openMap = [&] {
       // Clear map screen type. (Needed because the screen could be in "soaring" mode.)
       util::Write<u8>(game::ui::GetScreen(game::ui::ScreenType::Map), 0x78E, 0);
       game::ui::OpenScreen(game::ui::ScreenType::Map);
-      gctx->pad_state.input.buttons.Clear(game::pad::Button::Select);
-      gctx->pad_state.input.new_buttons.Clear(game::pad::Button::Select);
-    } else if (defaultNotebookCombo) {
-      if (game::GetCommonData().save.inventory.collect_register.bombers_notebook != 0)
-        game::ui::OpenScreen(game::ui::ScreenType::Schedule);
-      else
-        game::ui::OpenScreen(game::ui::ScreenType::Items);
+      input.buttons.Clear(Button::Select);
+      input.new_buttons.Clear(Button::Select);
+    };
+
+#if defined ENABLE_DEBUG || defined DEBUG_PRINT
+    {
+      auto& save = game::GetCommonData().save;
+      const u32 pressedButtons = fresh.flags;
+      if (pressedButtons == (u32)Button::ZR) {
+        rnd::util::Print("%s: Current time is %#12x\n", __func__, save.time);
+      } else if (pressedButtons == (u32)Button::ZL) {
+        rnd::util::Print("%s: weekeventreg value %u gExtSaveData.givenItemChecks.enZogGivenItem value %u \n", __func__,
+                         save.week_event_reg_132.WEEKEVENTREG_132_40, (u8)gExtSaveData.givenItemChecks.enZogGivenItem);
+      }
     }
-    return;
+#endif
+
+    enum class Action { None, Masks, Items, Notebook, Map };
+
+    struct Binding {
+      u32 mask;
+      Action action;
+    };
+
+    const Binding bindings[] = {
+        {gSettingsContext.customMaskButton, Action::Masks},
+        {gSettingsContext.customItemButton, Action::Items},
+        {gSettingsContext.customNotebookButton, Action::Notebook},
+        {gSettingsContext.customMapButton, Action::Map},
+    };
+
+    // If several combos match the one with the most buttons wins.
+    Action chosen = Action::None;
+    int chosenSize = 0;
+    for (const auto& b : bindings) {
+      if (!comboPressed(b.mask))
+        continue;
+      const int size = __builtin_popcount(b.mask);
+      if (size > chosenSize) {
+        chosen = b.action;
+        chosenSize = size;
+      }
+    }
+
+    switch (chosen) {
+    case Action::Masks:
+      game::ui::OpenScreen(game::ui::ScreenType::Masks);
+      return;
+    case Action::Items:
+      game::ui::OpenScreen(game::ui::ScreenType::Items);
+      return;
+    case Action::Notebook:
+      openNotebookOrItems();
+      return;
+    case Action::Map:
+      openMap();
+      return;
+    case Action::None:
+      break;
+    }
+
+    const u32 spoilerMask = gSettingsContext.customIngameSpoilerButton;
+    const bool defaultNotebookCombo = ((spoilerMask & (u32)Button::Select) == 0 && fresh.IsSet(Button::Select)) ||
+                                      ((spoilerMask & (u32)Button::Start) == 0 && fresh.IsSet(Button::Start));
+
+    if (defaultNotebookCombo)
+      openNotebookOrItems();
   }
+
   void _start(void) {
     // Just in case something needs to be dynamically allocated...
     static char s_fake_heap[0x10000];
