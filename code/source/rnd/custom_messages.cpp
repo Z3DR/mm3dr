@@ -1,6 +1,7 @@
 #include "rnd/custom_messages.h"
 #include "game/common_data.h"
 #include "game/message.h"
+#include "rnd/savefile.h"
 
 #if defined ENABLE_DEBUG || defined DEBUG_PRINT
 #include "common/debug.h"
@@ -138,6 +139,9 @@ VarVal getVarVal(volatile const char* text) {
   // Stone Tower stray fairy count
   if (is("STF"))
     return (VarVal){VT_INT, (u32)game::GetCommonData().save.inventory.stone_tower_fairies};
+
+  if (is("BNK"))
+    return (VarVal){VT_INT, (u32)rnd::gExtSaveData.bonkCounter};
 
 // Examples for adding a string or wstring value
 // if (is("TXT")) return (VarVal){ VT_STR, { .text = someCharStar } };

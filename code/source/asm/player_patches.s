@@ -6,6 +6,11 @@
 patch_LinkEditAndRetrieveCMB:
     bl Link_EditAndRetrieveCMB
 
+.section .patch_PlayerCountBonks
+.global patch_PlayerCountBonks
+patch_PlayerCountBonks:
+    bl hook_PlayerCountBonks
+
 .section .patch_ApplyDamageMultiplier
 .global patch_ApplyDamageMultiplier
 patch_ApplyDamageMultiplier:

@@ -21,8 +21,8 @@ namespace rnd {
     // Manual overide example code
     rItemOverrides[0].key.scene = 0x6F;
     rItemOverrides[0].key.type = ItemOverride_Type::OVR_COLLECTABLE;
-    rItemOverrides[0].value.getItemId = 0x56;
-    rItemOverrides[0].value.looksLikeItemId = 0x56;
+    rItemOverrides[0].value.getItemId = 0x0C;
+    rItemOverrides[0].value.looksLikeItemId = 0x0C;
     rItemOverrides[1].key.scene = 0x20;
     rItemOverrides[1].key.type = ItemOverride_Type::OVR_BASE_ITEM;
     rItemOverrides[1].value.getItemId = 0x0C;

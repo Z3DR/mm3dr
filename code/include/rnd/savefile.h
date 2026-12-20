@@ -7,7 +7,7 @@
 #include "z3d/z3DVec.h"
 
 // Increment the version number whenever the ExtSaveData structure is changed
-#define EXTSAVEDATA_VERSION 29
+#define EXTSAVEDATA_VERSION 30
 #define SAVEFILE_SCENES_DISCOVERED_IDX_COUNT 4
 #define SAVEFILE_SPOILER_ITEM_MAX 512
 
@@ -232,6 +232,7 @@ namespace rnd {
     };
     BoatRideRegister boatRides;
     float storedCameraMultiplier;
+    s32 bonkCounter;
   } ExtSaveData;
 
   extern "C" ExtSaveData gExtSaveData;

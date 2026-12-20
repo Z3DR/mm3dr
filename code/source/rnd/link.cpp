@@ -458,6 +458,11 @@ namespace rnd::link {
       return 0;
     return 0xFF;
   }
+
+  void Link_IncreaseBonkCounter() {
+    gExtSaveData.bonkCounter++;
+    return;
+  }
   }
 
   void** Link_EditAndRetrieveCMB(game::ObjectBank::ObjectBankArchive* archive, u32 objModelIdx) {
