@@ -84,22 +84,25 @@ namespace rnd {
 
   u16 En_Elforg_CheckHeartPieceCount(u16 origTextId) {
     game::SaveData& save = game::GetCommonData().save;
-    if (rActiveItemOverride.key.type != ItemOverride_Type::OVR_STRAY_FAIRY) {
-      if (origTextId == 0xC4)
-        return 0xC4 + save.inventory.collect_register.heart_container_pieces.Value();
-      else
-        return origTextId;
+    const u32 pieces = save.inventory.collect_register.heart_container_pieces.Value();
+    const bool isStrayFairy = rActiveItemOverride.key.type == ItemOverride_Type::OVR_STRAY_FAIRY;
+    const bool givenBeforeText = rHeartPieceGivenBeforeText || (isStrayFairy && rActiveItemRow != NULL);
+    rHeartPieceGivenBeforeText = false;
+
+    if (givenBeforeText) {
+      // The piece is already counted: no pieces means it completed a Heart Container, and one piece is the first
+      // (0xC3 + 1 == 0xC4, which keeps the 0xC text).
+      return pieces == 0 ? 0xC7 : 0xC3 + pieces;
     }
 
-    if (rActiveItemRow != NULL) {
-      if (save.inventory.collect_register.heart_container_pieces.Value() == 0 &&
-          rActiveItemOverride.key.type == ItemOverride_Type::OVR_STRAY_FAIRY)
-        return 0xC7;
-      else
-        return 0xC3 + save.inventory.collect_register.heart_container_pieces.Value();
+    if (isStrayFairy) {
+      return origTextId;
     }
 
-    return origTextId;
+    if (origTextId == 0xC4)
+      return 0xC4 + pieces;
+    else
+      return origTextId;
   }
   }
 
