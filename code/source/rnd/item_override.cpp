@@ -32,6 +32,9 @@ namespace rnd {
       const bool isSword = itemId >= (u8)game::ItemId::KokiriSword && itemId <= (u8)game::ItemId::GildedSword;
       if (itemId != (u8)game::ItemId::None && !isSword) {
         util::GetPointer<int(game::GlobalContext*, game::ItemId)>(0x233BEC)(gctx, (game::ItemId)itemId);
+        if (rStoredTextId != 0 && textId == 0x000C) {
+          rHeartPieceGivenBeforeText = true;
+        }
         // Since the regular get item handler does not take care of this situation, we need to do it manually.
         if (rActiveItemOverride.value.getItemId > 0xB3 && rActiveItemOverride.value.getItemId < 0xBA)
           ItemOverride_RevealMapBasedOnId(rActiveItemOverride.value.getItemId);
