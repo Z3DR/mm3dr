@@ -1091,7 +1091,6 @@ SECTIONS{
 		*(.data*)
 		*(.bss*)
 		*(COMMON)
-		rCustomMessages = . ;
 }
   _LD_SYMBOL_TEXT_SIZE = __text_end - __text_start;
 }
