@@ -10,6 +10,14 @@ hook_ApplyDamageMultiplier:
   subs r4,r1,#0x0
   bx lr
 
+.global hook_PlayerCountBonks
+hook_PlayerCountBonks:
+  cmp r0, #0x0 @ Original instruction.
+  push {r0-r12,lr}
+  blne Link_IncreaseBonkCounter
+  pop {r0-r12,lr}
+  bx lr
+
 @ Runs right after player init sets up the face texture animations, with the player in r4.
 .global hook_AfterPlayerFaceTexAnims
 hook_AfterPlayerFaceTexAnims:
