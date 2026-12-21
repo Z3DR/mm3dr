@@ -289,7 +289,7 @@ SECTIONS{
     *(.patch_RemoveRazordSwordHealthTwo)
   }
 
-  .patch_PlayerCountBonks 0x20FC30 : {
+  .patch_PlayerCountBonks 0x20FC34 : {
     *(.patch_PlayerCountBonks)
   }
 

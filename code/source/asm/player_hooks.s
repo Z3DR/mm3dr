@@ -12,7 +12,7 @@ hook_ApplyDamageMultiplier:
 
 .global hook_PlayerCountBonks
 hook_PlayerCountBonks:
-  cmp r0, #0x0 @ Original instruction.
+  cmp r0,#0x0  @ Original instruction.
   push {r0-r12,lr}
   blne Link_IncreaseBonkCounter
   pop {r0-r12,lr}
