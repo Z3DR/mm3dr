@@ -20,10 +20,6 @@ namespace game::ActorResource {
     return rnd::util::GetPointer<u32(ActorResources*, u32)>(0x4C01CC)(archive, actor_id);
   }
 
-  void freeActorResource(ActorResource* resource) {
-    return rnd::util::GetPointer<void(ActorResource*)>(0x14E8F4)(resource);
-  }
-
   // Returns a pointer to the array of the Overlay Table.
   // This is known as gActorOverlay in OoT3DR.
   ActorResourcePath* GetActorResourcePathTable() {

@@ -161,9 +161,9 @@ namespace rnd {
     ExtendedObjectContext* ctx = &sTunicTintObject;
     const s16 objectId = static_cast<s16>(ObjectId::OBJECT_TUNIC);
     if (!Object_IsLoaded(ctx, 0)) {
-      ObjectContext_FreeSlots(ctx);
+      Object_Clear(ctx);
       if (!Tunic_LoadObject(ctx, objectId, 0x40000000 | objectId)) {
-        ObjectContext_FreeSlots(ctx);
+        Object_Clear(ctx);
         return nullptr;
       }
     }
@@ -573,7 +573,7 @@ namespace rnd {
 
   // With the other objects on scene change.
   void Tunic_ClearObjects() {
-    ObjectContext_FreeSlots(&sTunicTintObject);
+    Object_Clear(&sTunicTintObject);
   }
 
   u8 Tunic_GetChoice(TunicForm form) {

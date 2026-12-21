@@ -17,8 +17,18 @@ namespace rnd {
     return util::GetPointer<s32(void*, s16)>(0x1F57DC)(objectCtx, objectId);
   }
 
-  void Object_Clear(void* objectCtx) {
-    return util::GetPointer<void(void*)>(0x14E8F4)(objectCtx);
+  // object_hooks.s: the game's ObjectContext::free (0x14E8F4) without its retired-archive loop,
+  // which reads past the 36 slots of our contexts.
+  extern "C" void ObjectContext_FreeSlots(game::ActorResource::ObjectContext* objectCtx);
+
+  // The game's full ObjectContext::free. Only for GlobalContext::object_context, which has the
+  // retired-archive list after its slots (count at +0x2E24), so it is not exposed.
+  static void GameObjectContext_Free(game::ActorResource::ObjectContext* gameObjectCtx) {
+    util::GetPointer<void(void*)>(0x14E8F4)(gameObjectCtx);
+  }
+
+  void Object_Clear(game::ActorResource::ObjectContext* objectCtx) {
+    ObjectContext_FreeSlots(objectCtx);
   }
 
   bool Object_IsLoaded(game::ActorResource::ObjectContext* objectCtx, s16 bankIdx) {
@@ -129,8 +139,9 @@ namespace rnd {
   }
 
   void ExtendedObject_Clear(game::ActorResource::ObjectContext* objectCtx) {
-    Object_Clear(objectCtx);
-    ObjectContext_FreeSlots(&rExtendedObjectCtx);
+    // objectCtx is the game's own context, passed by the hook in exit_area (0x14CB14).
+    GameObjectContext_Free(objectCtx);
+    Object_Clear(&rExtendedObjectCtx);
     Tunic_ClearObjects();
   }
 
