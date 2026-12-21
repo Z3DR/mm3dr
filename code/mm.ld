@@ -393,6 +393,14 @@ SECTIONS{
     *(.patch_LinkIncreaseHitCounter)
   }
 
+  .patch_ExitListNextEntrance 0x23A9B4 : {
+    *(.patch_ExitListNextEntrance)
+  }
+
+  .patch_ExitListIndirectEntrance 0x23A9F0 : {
+    *(.patch_ExitListIndirectEntrance)
+  }
+
   .patch_EnteringLocation 0x23AA54 : {
     *(.patch_EnteringLocation)
   }

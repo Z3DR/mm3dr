@@ -9,6 +9,7 @@
 #include "game/ui/screens/gearscreen.h"
 #include "rnd/boss.h"
 #include "rnd/custom_entrances.h"
+#include "rnd/entrance.h"
 #include "rnd/extdata.h"
 #include "rnd/icetrap.h"
 #include "rnd/input.h"
@@ -50,6 +51,7 @@ namespace rnd {
   void Init(Context& context) {
     rHeap_Init();
     ItemOverride_Init();
+    Entrance_Init();
     Actor_Init();
     link::FixSpeedIssues();
     ForceTempleFlags();
@@ -171,6 +173,7 @@ namespace rnd {
       const u32 pressedButtons = fresh.flags;
       if (pressedButtons == (u32)Button::ZR) {
         rnd::util::Print("%s: Current time is %#12x\n", __func__, save.time);
+        save.inventory.collect_register.sonata_of_awakening = 1;
       } else if (pressedButtons == (u32)Button::ZL) {
         rnd::util::Print("%s: weekeventreg value %u gExtSaveData.givenItemChecks.enZogGivenItem value %u \n", __func__,
                          save.week_event_reg_132.WEEKEVENTREG_132_40, (u8)gExtSaveData.givenItemChecks.enZogGivenItem);
