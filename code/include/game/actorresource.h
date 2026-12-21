@@ -49,7 +49,6 @@ namespace game::ActorResource {
 
   u32 find(ActorResources*, int);
   u32 loadActorResource(ActorResources*, u32);
-  void freeActorResource(ActorResource*);
   ActorResourcePath* GetActorResourcePathTable();
 
 }  // namespace game::ActorResource

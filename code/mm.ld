@@ -289,7 +289,7 @@ SECTIONS{
     *(.patch_RemoveRazordSwordHealthTwo)
   }
 
-  .patch_PlayerCountBonks 0x20FC30 : {
+  .patch_PlayerCountBonks 0x20FC34 : {
     *(.patch_PlayerCountBonks)
   }
 
@@ -387,6 +387,10 @@ SECTIONS{
 
   .patch_RemoveAddingSkulltulaTokenIfOverridden 0x23975C : {
     *(.patch_RemoveAddingSkulltulaTokenIfOverridden)
+  }
+
+  .patch_LinkIncreaseHitCounter 0x23986C : {
+    *(.patch_LinkIncreaseHitCounter)
   }
 
   .patch_EnteringLocation 0x23AA54 : {
@@ -625,6 +629,10 @@ SECTIONS{
     *(.patch_EnRzHeartPieceFlag)
   }
 
+  .patch_BlueWarpResetPlayerForm 0x345D44 : {
+    *(.patch_BlueWarpResetPlayerForm)
+  }
+
   .patch_GiantChamberCutsceneOrder 0x345D78 : {
     *(.patch_GiantChamberCutsceneOrder)
   }
@@ -753,6 +761,10 @@ SECTIONS{
     *(.patch_TingleCheckStoneTowerMapTwo)
   }
 
+  .patch_BlueWarpAfterItemUseFormReset 0x40DF1C : {
+    *(.patch_BlueWarpAfterItemUseFormReset)
+  }
+
   .patch_HMSGiveItem 0x41D018 : {
     *(.patch_HMSGiveItem)
   }
@@ -853,11 +865,11 @@ SECTIONS{
     *(.patch_CouplesMaskGiveItem)
   }
 
-  .patch_CameraSpeedAdjustmentOne 0x046FC3C : {
+  .patch_CameraSpeedAdjustmentOne 0x46FC3C : {
     *(.patch_CameraSpeedAdjustmentOne)
   }
 
-  .patch_CameraSpeedAdjustmentTwo 0x046FC68 : {
+  .patch_CameraSpeedAdjustmentTwo 0x46FC68 : {
     *(.patch_CameraSpeedAdjustmentTwo)
   }
 

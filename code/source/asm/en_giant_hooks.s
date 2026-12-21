@@ -30,3 +30,16 @@ hook_GiantChamberCutsceneOrder:
     mov lr, #0x0
     cmp r12, #0x0
     b 0x345D7C
+
+.global hook_BlueWarpResetPlayerForm
+hook_BlueWarpResetPlayerForm:
+    push {r0-r12, lr}
+    bl ResetPlayerForm
+    pop {r0-r12, lr}
+    mov lr, #0x0
+    b 0x345D48
+
+.section .patch_BlueWarpAfterItemUseFormReset
+.global patch_BlueWarpAfterItemUseFormReset
+patch_BlueWarpAfterItemUseFormReset:
+    .word En_Door1_WaitForPlayerFree

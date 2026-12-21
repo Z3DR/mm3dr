@@ -233,6 +233,8 @@ namespace rnd {
     BoatRideRegister boatRides;
     float storedCameraMultiplier;
     s32 bonkCounter;
+    u32 hitCounter;  // Times user has been damaged.
+    s32 dmgCounter;  // Amount of hearts damaged. Allows for a total heart down to the 16th.
   } ExtSaveData;
 
   extern "C" ExtSaveData gExtSaveData;

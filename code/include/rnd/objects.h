@@ -17,7 +17,10 @@ namespace rnd {
 
   s32 Object_SpawnPersistent(void* objectCtx, s16 objectId);
   s32 Object_GetSlot(void* objectCtx, s16 objectId);
-  void Object_Clear(void* objectCtx);
+  // Frees every loaded object in one of our own contexts (rExtendedObjectCtx, the tunic context).
+  // Do not use the game's single-slot frees (0x1F51C0, 0x1FC524) on them: those move a loaded slot
+  // into the retired-archive list that only GlobalContext::object_context has.
+  void Object_Clear(game::ActorResource::ObjectContext* objectCtx);
   bool Object_IsLoaded(game::ActorResource::ObjectContext* objectCtx, s16 bankIdx);
   void Object_UpdateBank(game::ActorResource::ObjectContext* objectCtx);
   void* GAR_GetCMABByIndex(game::ObjectBank::ObjectBankArchive* objBankArchive, u32 objectAnimIdx);

@@ -463,6 +463,12 @@ namespace rnd::link {
     gExtSaveData.bonkCounter++;
     return;
   }
+
+  void Link_IncreaseHitCounter(game::GlobalContext* gctx, s16 dmg) {
+    gExtSaveData.hitCounter++;
+    gExtSaveData.dmgCounter += abs(dmg);
+    return;
+  }
   }
 
   void** Link_EditAndRetrieveCMB(game::ObjectBank::ObjectBankArchive* archive, u32 objModelIdx) {

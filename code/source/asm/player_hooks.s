@@ -12,7 +12,7 @@ hook_ApplyDamageMultiplier:
 
 .global hook_PlayerCountBonks
 hook_PlayerCountBonks:
-  cmp r0, #0x0 @ Original instruction.
+  cmp r0,#0x0  @ Original instruction.
   push {r0-r12,lr}
   blne Link_IncreaseBonkCounter
   pop {r0-r12,lr}
@@ -28,6 +28,14 @@ hook_AfterPlayerFaceTexAnims:
   bl ItemEffect_EquipPendingSword
   pop {r0-r12, lr}
   add r1,r4,#0x12000
+  bx lr
+
+.global hook_LinkIncreaseHitCounter
+hook_LinkIncreaseHitCounter:
+  cpy r0,r5
+  push {r0-r12,lr}
+  bl Link_IncreaseHitCounter
+  pop {r0-r12,lr}
   bx lr
 
 .global hook_AdjustCameraSpeed
