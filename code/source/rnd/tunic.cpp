@@ -49,13 +49,8 @@ namespace rnd {
 
   enum class TunicTintCMAB : u32 { HumanBody, DekuBody, GoronBody, ZoraBody, GoronBall, GoronGuard };
 
-  struct TunicObjectContext {
-    ExtendedObjectContext ctx;
-    u8 unk_1834[0x2E28 - sizeof(ExtendedObjectContext)];
-  };
-
   // The tint archive, loaded once a scene.
-  static TunicObjectContext sTunicTintObject;
+  static ExtendedObjectContext sTunicTintObject;
 
   struct PlayerFaceTexAnims {
     u8 active[4];
@@ -163,12 +158,12 @@ namespace rnd {
 
   // Null if the archive is missing.
   static void* Tunic_GetTintCMAB(TunicTintCMAB index) {
-    ExtendedObjectContext* ctx = &sTunicTintObject.ctx;
+    ExtendedObjectContext* ctx = &sTunicTintObject;
     const s16 objectId = static_cast<s16>(ObjectId::OBJECT_TUNIC);
     if (!Object_IsLoaded(ctx, 0)) {
-      Object_Clear(ctx);
+      ObjectContext_FreeSlots(ctx);
       if (!Tunic_LoadObject(ctx, objectId, 0x40000000 | objectId)) {
-        Object_Clear(ctx);
+        ObjectContext_FreeSlots(ctx);
         return nullptr;
       }
     }
@@ -578,7 +573,7 @@ namespace rnd {
 
   // With the other objects on scene change.
   void Tunic_ClearObjects() {
-    Object_Clear(&sTunicTintObject.ctx);
+    ObjectContext_FreeSlots(&sTunicTintObject);
   }
 
   u8 Tunic_GetChoice(TunicForm form) {

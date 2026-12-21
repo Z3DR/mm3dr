@@ -130,7 +130,7 @@ namespace rnd {
 
   void ExtendedObject_Clear(game::ActorResource::ObjectContext* objectCtx) {
     Object_Clear(objectCtx);
-    Object_Clear(&rExtendedObjectCtx);
+    ObjectContext_FreeSlots(&rExtendedObjectCtx);
     Tunic_ClearObjects();
   }
 
