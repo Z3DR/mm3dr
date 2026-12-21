@@ -629,6 +629,10 @@ SECTIONS{
     *(.patch_EnRzHeartPieceFlag)
   }
 
+  .patch_BlueWarpResetPlayerForm 0x345D44 : {
+    *(.patch_BlueWarpResetPlayerForm)
+  }
+
   .patch_GiantChamberCutsceneOrder 0x345D78 : {
     *(.patch_GiantChamberCutsceneOrder)
   }
@@ -755,6 +759,10 @@ SECTIONS{
 
   .patch_TingleCheckStoneTowerMapTwo 0x3F5F50 : {
     *(.patch_TingleCheckStoneTowerMapTwo)
+  }
+
+  .patch_BlueWarpAfterItemUseFormReset 0x40DF1C : {
+    *(.patch_BlueWarpAfterItemUseFormReset)
   }
 
   .patch_HMSGiveItem 0x41D018 : {

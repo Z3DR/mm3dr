@@ -14,3 +14,8 @@ patch_EnGiantDrawGiantIfMoonRequirementsMet:
 .global patch_GiantChamberCutsceneOrder
 patch_GiantChamberCutsceneOrder:
     b hook_GiantChamberCutsceneOrder
+
+.section .patch_BlueWarpResetPlayerForm
+.global patch_BlueWarpResetPlayerForm
+patch_BlueWarpResetPlayerForm:
+    b hook_BlueWarpResetPlayerForm
