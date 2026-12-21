@@ -41,21 +41,24 @@ namespace rnd {
     return (game::actors::EnBoxType)0xFF;
   }
 
+  static bool En_Box_IsSmallChestType(u16 chestType) {
+    switch ((game::actors::EnBoxType)chestType) {
+    case game::actors::EnBoxType::ENBOX_TYPE_SMALL:
+    case game::actors::EnBoxType::ENBOX_TYPE_SMALL_INVISIBLE:
+    case game::actors::EnBoxType::ENBOX_TYPE_SMALL_ROOM_CLEAR:
+    case game::actors::EnBoxType::ENBOX_TYPE_SMALL_SWITCH_FLAG_FALL:
+    case game::actors::EnBoxType::ENBOX_TYPE_SMALL_SWITCH_FLAG:
+      return true;
+    default:
+      return false;
+    }
+  }
+
   u8 En_Box_IsOverrideEnabled(game::actors::En_Box* actor, u16 chestType) {
     s16 gid = (actor->dyna.params << 0x14) >> 0x19;
     if (gid == 0x3C && gSettingsContext.chestSize == 0)
       return false;
-    if (gid == 0x3C && gSettingsContext.chestSize == 1 &&
-        (chestType == (u16)game::actors::EnBoxType::ENBOX_TYPE_SMALL ||
-         chestType == (u16)game::actors::EnBoxType::ENBOX_TYPE_SMALL_ROOM_CLEAR ||
-         chestType == (u16)game::actors::EnBoxType::ENBOX_TYPE_SMALL_SWITCH_FLAG))
-      return true;
-    else if (chestType == (u16)game::actors::EnBoxType::ENBOX_TYPE_SMALL ||
-             chestType == (u16)game::actors::EnBoxType::ENBOX_TYPE_SMALL_ROOM_CLEAR ||
-             chestType == (u16)game::actors::EnBoxType::ENBOX_TYPE_SMALL_SWITCH_FLAG)
-      return true;
-    else
-      return false;
+    return En_Box_IsSmallChestType(chestType);
   }
 
   bool En_Box_OverrideAnimation() {
