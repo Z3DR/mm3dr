@@ -139,8 +139,9 @@ namespace rnd {
   }
 
   void ExtendedObject_Clear(game::ActorResource::ObjectContext* objectCtx) {
-    Object_Clear(objectCtx);
-    ObjectContext_FreeSlots(&rExtendedObjectCtx);
+    // objectCtx is the game's own context, passed by the hook in exit_area (0x14CB14).
+    GameObjectContext_Free(objectCtx);
+    Object_Clear(&rExtendedObjectCtx);
     Tunic_ClearObjects();
   }
 

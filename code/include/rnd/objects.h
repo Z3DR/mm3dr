@@ -36,6 +36,5 @@ namespace rnd {
   void ExtendedObject_Clear(game::ActorResource::ObjectContext* objectCtx);
   void ExtendedObject_AfterObjectListCommand();
   void ExtendedObject_InvalidateRoomObjects();
-  void ObjectContext_FreeSlots(game::ActorResource::ObjectContext* objectCtx);
   }
 }  // namespace rnd
