@@ -389,6 +389,10 @@ SECTIONS{
     *(.patch_RemoveAddingSkulltulaTokenIfOverridden)
   }
 
+  .patch_LinkIncreaseHitCounter 0x23986C : {
+    *(.patch_LinkIncreaseHitCounter)
+  }
+
   .patch_EnteringLocation 0x23AA54 : {
     *(.patch_EnteringLocation)
   }
@@ -853,11 +857,11 @@ SECTIONS{
     *(.patch_CouplesMaskGiveItem)
   }
 
-  .patch_CameraSpeedAdjustmentOne 0x046FC3C : {
+  .patch_CameraSpeedAdjustmentOne 0x46FC3C : {
     *(.patch_CameraSpeedAdjustmentOne)
   }
 
-  .patch_CameraSpeedAdjustmentTwo 0x046FC68 : {
+  .patch_CameraSpeedAdjustmentTwo 0x46FC68 : {
     *(.patch_CameraSpeedAdjustmentTwo)
   }
 

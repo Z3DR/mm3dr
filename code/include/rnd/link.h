@@ -34,6 +34,9 @@ namespace rnd::link {
   game::ItemId UseFDAnywhere(game::ItemId);
   u8 CheckIfLinkIsFD();
   u8 CheckIfOcarinaIsInInventory();
+  void Link_IncreaseBonkCounter();
+  void Link_IncreaseHitCounter(game::GlobalContext*, s16);
+  void Link_IncreaseDamageCounter(s16);
   game::act::Player::Form FierceDeityArcheryFix(game::act::Player::Form);
   void** Link_EditAndRetrieveCMB(game::ObjectBank::ObjectBankArchive*, u32);
   }

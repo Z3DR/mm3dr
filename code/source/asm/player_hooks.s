@@ -30,6 +30,14 @@ hook_AfterPlayerFaceTexAnims:
   add r1,r4,#0x12000
   bx lr
 
+.global hook_LinkIncreaseHitCounter
+hook_LinkIncreaseHitCounter:
+  cpy r0,r5
+  push {r0-r12,lr}
+  bl Link_IncreaseHitCounter
+  pop {r0-r12,lr}
+  bx lr
+
 .global hook_AdjustCameraSpeed
 hook_AdjustCameraSpeed:
   push {r1-r12, lr}

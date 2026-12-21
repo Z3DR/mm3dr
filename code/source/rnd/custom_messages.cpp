@@ -143,6 +143,12 @@ VarVal getVarVal(volatile const char* text) {
   if (is("BNK"))
     return (VarVal){VT_INT, (u32)rnd::gExtSaveData.bonkCounter};
 
+  if (is("DMG"))
+    return (VarVal){VT_INT, (u32)rnd::gExtSaveData.hitCounter};
+
+  if (is("HRT"))
+    return (VarVal){VT_INT, (u32)rnd::gExtSaveData.dmgCounter / 32};  // XXX: Maybe make float if possible?
+
 // Examples for adding a string or wstring value
 // if (is("TXT")) return (VarVal){ VT_STR, { .text = someCharStar } };
 // if (is("PLN")) return (VarVal){ VT_WSTR, { .text16 = game::GetCommonData().save.player.playerName } };
