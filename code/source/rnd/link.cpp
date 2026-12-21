@@ -466,7 +466,7 @@ namespace rnd::link {
 
   void Link_IncreaseHitCounter(game::GlobalContext* gctx, s16 dmg) {
     gExtSaveData.hitCounter++;
-    gExtSaveData.+= abs(dmg);
+    gExtSaveData.dmgCounter += abs(dmg);
     return;
   }
   }
