@@ -401,6 +401,10 @@ SECTIONS{
     *(.patch_ExitListIndirectEntrance)
   }
 
+  .patch_GreatBayTempleExitNextEntrance 0x343DBC : {
+    *(.patch_GreatBayTempleExitNextEntrance)
+  }
+
   .patch_EnteringLocation 0x23AA54 : {
     *(.patch_EnteringLocation)
   }

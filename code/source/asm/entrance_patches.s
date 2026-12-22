@@ -19,3 +19,8 @@ patch_ExitListNextEntrance:
 .global patch_ExitListIndirectEntrance
 patch_ExitListIndirectEntrance:
     bl hook_ExitListNextEntrance
+
+.section .patch_GreatBayTempleExitNextEntrance
+.global patch_GreatBayTempleExitNextEntrance
+patch_GreatBayTempleExitNextEntrance:
+    bl hook_GreatBayTempleExitNextEntrance
