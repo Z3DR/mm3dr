@@ -95,10 +95,10 @@ namespace rnd {
 
     game::GlobalContext* gctx = GetContext().gctx;
     game::CommonData& cdata = game::GetCommonData();
-    // The regions still have to clear. Mountain Village's flag is normally set by the thaw cutscene
-    // on arrival there, and Great Bay's by the code this skips.
     if (lair == game::SceneId::GohtLair)
       cdata.save.week_event_reg_33.WEEKEVENTREG_CLEARED_SNOWHEAD_TEMPLE = 1;
+    else if (lair == game::SceneId::TwinmoldLair)
+      cdata.save.week_event_reg_52.WEEKEVENTREG_CLEARED_STONE_TOWER_TEMPLE = 1;
     else if (lair == game::SceneId::GyorgLair)
       cdata.save.week_event_reg_55.WEEKEVENTREG_CLEARED_GREAT_BAY_TEMPLE = 1;
 
