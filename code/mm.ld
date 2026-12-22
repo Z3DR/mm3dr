@@ -65,6 +65,10 @@ SECTIONS{
     *(.patch_ResetCycleFlagOnMoonCrash)
   }
 
+  .patch_GiantsChamberExit 0x185EA4 : {
+    *(.patch_GiantsChamberExit)
+  }
+
   .patch_RemoveCouplesMaskMessage 0x1867C4 : {
     *(.patch_RemoveCouplesMaskMessage)
   }
@@ -391,6 +395,22 @@ SECTIONS{
 
   .patch_LinkIncreaseHitCounter 0x23986C : {
     *(.patch_LinkIncreaseHitCounter)
+  }
+
+  .patch_ExitListNextEntrance 0x23A9B4 : {
+    *(.patch_ExitListNextEntrance)
+  }
+
+  .patch_ExitListIndirectEntrance 0x23A9F0 : {
+    *(.patch_ExitListIndirectEntrance)
+  }
+
+  .patch_BlueWarpDestination 0x345DF0 : {
+    *(.patch_BlueWarpDestination)
+  }
+
+  .patch_GreatBayTempleExitNextEntrance 0x343DBC : {
+    *(.patch_GreatBayTempleExitNextEntrance)
   }
 
   .patch_EnteringLocation 0x23AA54 : {

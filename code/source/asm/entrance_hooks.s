@@ -22,3 +22,38 @@ hook_AdjustMoonEntryRequirements:
     pop {r0-r12, lr}
     bne 0x576DFC @Did not meet requirements for moon.
     beq 0x576D6C @Met moon requirements.
+
+.global hook_ExitListNextEntrance
+hook_ExitListNextEntrance:
+    push {r1-r12, lr}
+    sub sp,sp,#0x4 @Keep the stack 8-byte aligned for the C call (13 registers pushed).
+    ldrh r0,[r0,#0x0]
+    bl Entrance_OverrideNextIndex
+    add sp,sp,#0x4
+    pop {r1-r12, lr}
+    bx lr
+
+.global hook_GreatBayTempleExitNextEntrance
+hook_GreatBayTempleExitNextEntrance:
+    push {r1-r12, lr}
+    sub sp,sp,#0x4 @Keep the stack 8-byte aligned for the C call (13 registers pushed).
+    bl Entrance_OverrideNextIndex
+    add sp,sp,#0x4
+    pop {r1-r12, lr}
+    strh r0,[r3,r1]
+    bx lr
+
+.global hook_BlueWarpDestination
+hook_BlueWarpDestination:
+    push {r0-r12, lr}
+    bl Entrance_OverrideBlueWarp
+    pop {r0-r12, lr}
+    strb r5,[r4,#0x529]
+    bx lr
+
+.global hook_GiantsChamberExit
+hook_GiantsChamberExit:
+    push {r4, lr}
+    ldrsh r0,[r0,#0xA] @Scene of the lair the player warped from.
+    bl Entrance_OverrideGiantsChamberExit
+    pop {r4, pc}

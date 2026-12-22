@@ -87,6 +87,12 @@ ifneq ($(debug_print), 0)
 	CXXFLAGS += -g -DDEBUG_PRINT
 endif
 
+entrance_test ?= 0
+ifneq ($(entrance_test), 0)
+	CFLAGS += -DENTRANCE_TEST=$(entrance_test)
+	CXXFLAGS += -DENTRANCE_TEST=$(entrance_test)
+endif
+
 ifeq ($(copyto),)
 	export COPYTO=${citraPath}
 else
