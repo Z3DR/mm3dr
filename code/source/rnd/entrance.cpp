@@ -7,6 +7,13 @@
 namespace rnd {
   extern "C" {
   EntranceOverride rEntranceOverrides[ENTRANCE_OVERRIDES_MAX_COUNT] = {0};
+  u16 rBlueWarpOverrides[BLUE_WARP_OVERRIDES_COUNT] = {0};
+
+  // Destination of a first clear's blue warp, used once the Giants' Chamber cutscene exits.
+  static u16 giantsChamberExitOverride = 0;
+
+  // Odolwa's warp to the Deku Princess's room is kept; the room's own exit is shuffled instead.
+  static constexpr u16 rDekuPrincessRoomEntrance = 0x3010;
 
   void Entrance_Init(void) {
 #if ENTRANCE_TEST == 1
@@ -50,6 +57,68 @@ namespace rnd {
       return replacement;
     }
     return nextEntranceIndex;
+  }
+
+  static s32 Entrance_GetBossIndex(game::SceneId scene) {
+    switch (scene) {
+    case game::SceneId::OdolwaLair:
+      return 0;
+    case game::SceneId::GohtLair:
+      return 1;
+    case game::SceneId::TwinmoldLair:
+      return 2;
+    case game::SceneId::GyorgLair:
+      return 3;
+    default:
+      return -1;
+    }
+  }
+
+  void Entrance_OverrideBlueWarp(void) {
+    game::GlobalContext* gctx = GetContext().gctx;
+    const s32 boss = Entrance_GetBossIndex(gctx->scene);
+    if (boss < 0)
+      return;
+    giantsChamberExitOverride = 0;
+    const u16 destination = rBlueWarpOverrides[boss];
+    if (destination == 0)
+      return;
+
+    if (gctx->next_entrance == 0xCC00) {
+      giantsChamberExitOverride = destination;
+    } else if (gctx->next_entrance != rDekuPrincessRoomEntrance) {
+      gctx->next_entrance = destination;
+      // The vanilla destination may have queued its region's clear cutscene.
+      game::GetCommonData().next_cutscene_index = 0xFFEF;
+    }
+#if defined ENABLE_DEBUG || defined DEBUG_PRINT
+    rnd::util::Print("%s: boss %d warp -> %#06x\n", __func__, boss, destination);
+#endif
+  }
+
+  bool Entrance_OverrideGiantsChamberExit(void) {
+    game::GlobalContext* gctx = GetContext().gctx;
+    if (giantsChamberExitOverride == 0 || gctx->next_entrance == 0xCC00)
+      return false;
+
+    const u16 destination = giantsChamberExitOverride;
+    giantsChamberExitOverride = 0;
+    if (gctx->next_entrance == rDekuPrincessRoomEntrance)
+      return false;
+
+    gctx->next_entrance = destination;
+    game::GetCommonData().next_cutscene_index = 0xFFEF;
+    return true;
+  }
+
+  void Entrance_UpdateGiantsChamberExit(void) {
+    game::GlobalContext* gctx = GetContext().gctx;
+    if (giantsChamberExitOverride == 0 || gctx->field_C529_one_to_clear_input == 0 || gctx->next_entrance == 0xCC00)
+      return;
+#if defined ENABLE_DEBUG || defined DEBUG_PRINT
+    rnd::util::Print("%s: %#06x -> %#06x\n", __func__, gctx->next_entrance, giantsChamberExitOverride);
+#endif
+    Entrance_OverrideGiantsChamberExit();
   }
 
   void Entrance_EnteredLocation(u16 sceneNum) {

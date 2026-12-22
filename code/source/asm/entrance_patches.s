@@ -24,3 +24,8 @@ patch_ExitListIndirectEntrance:
 .global patch_GreatBayTempleExitNextEntrance
 patch_GreatBayTempleExitNextEntrance:
     bl hook_GreatBayTempleExitNextEntrance
+
+.section .patch_BlueWarpDestination
+.global patch_BlueWarpDestination
+patch_BlueWarpDestination:
+    bl hook_BlueWarpDestination

@@ -17,8 +17,14 @@ namespace rnd {
   extern "C" {
   extern EntranceOverride rEntranceOverrides[ENTRANCE_OVERRIDES_MAX_COUNT];
 
+#define BLUE_WARP_OVERRIDES_COUNT 4
+  extern u16 rBlueWarpOverrides[BLUE_WARP_OVERRIDES_COUNT];
+
   void Entrance_Init(void);
   u16 Entrance_OverrideNextIndex(u16 nextEntranceIndex);
   void Entrance_EnteredLocation(u16);
+  void Entrance_OverrideBlueWarp(void);
+  bool Entrance_OverrideGiantsChamberExit(void);
+  void Entrance_UpdateGiantsChamberExit(void);
   }
 }  // namespace rnd

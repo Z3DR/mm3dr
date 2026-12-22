@@ -401,6 +401,10 @@ SECTIONS{
     *(.patch_ExitListIndirectEntrance)
   }
 
+  .patch_BlueWarpDestination 0x345DF0 : {
+    *(.patch_BlueWarpDestination)
+  }
+
   .patch_GreatBayTempleExitNextEntrance 0x343DBC : {
     *(.patch_GreatBayTempleExitNextEntrance)
   }

@@ -33,9 +33,6 @@ hook_ExitListNextEntrance:
     pop {r1-r12, lr}
     bx lr
 
-@ Replaces "strh r0,[r3,r1]" where the Great Bay Temple exit actor (action function at 0x343D74)
-@ writes 0x6A70 (Zora Cape, from Great Bay Temple) straight into the next entrance, bypassing the exit list.
-@ r0 = entrance, r1 = play, r3 = next entrance offset.
 .global hook_GreatBayTempleExitNextEntrance
 hook_GreatBayTempleExitNextEntrance:
     push {r1-r12, lr}
@@ -44,4 +41,12 @@ hook_GreatBayTempleExitNextEntrance:
     add sp,sp,#0x4
     pop {r1-r12, lr}
     strh r0,[r3,r1]
+    bx lr
+
+.global hook_BlueWarpDestination
+hook_BlueWarpDestination:
+    push {r0-r12, lr}
+    bl Entrance_OverrideBlueWarp
+    pop {r0-r12, lr}
+    strb r5,[r4,#0x529]
     bx lr
