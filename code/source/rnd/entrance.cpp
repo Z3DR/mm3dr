@@ -82,8 +82,12 @@ namespace rnd {
       return;
 
     gctx->next_entrance = rBlueWarpOverrides[boss];
+    game::CommonData& cdata = game::GetCommonData();
     // The vanilla destination may have queued its region's clear cutscene.
-    game::GetCommonData().next_cutscene_index = 0xFFEF;
+    cdata.next_cutscene_index = 0xFFEF;
+    // Woodfall's cutscene is what cleans the swamp, the other regions are already cleared by now.
+    if (boss == 0)
+      cdata.save.week_event_reg_20.WEEKEVENTREG_20_02 = 1;
 #if defined ENABLE_DEBUG || defined DEBUG_PRINT
     rnd::util::Print("%s: boss %d warp -> %#06x\n", __func__, boss, gctx->next_entrance);
 #endif
