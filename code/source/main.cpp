@@ -124,7 +124,6 @@ namespace rnd {
 
     Input_Update();
     Sfx_Update();
-    Entrance_UpdateGiantsChamberExit();
     if (context.gctx->GetPlayerActor()) {
       SaveFile_MaintainMagicBeans();
       ItemOverride_Update();

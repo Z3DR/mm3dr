@@ -65,6 +65,10 @@ SECTIONS{
     *(.patch_ResetCycleFlagOnMoonCrash)
   }
 
+  .patch_GiantsChamberExit 0x185EA4 : {
+    *(.patch_GiantsChamberExit)
+  }
+
   .patch_RemoveCouplesMaskMessage 0x1867C4 : {
     *(.patch_RemoveCouplesMaskMessage)
   }

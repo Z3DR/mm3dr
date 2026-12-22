@@ -24,7 +24,6 @@ namespace rnd {
   u16 Entrance_OverrideNextIndex(u16 nextEntranceIndex);
   void Entrance_EnteredLocation(u16);
   void Entrance_OverrideBlueWarp(void);
-  bool Entrance_OverrideGiantsChamberExit(void);
-  void Entrance_UpdateGiantsChamberExit(void);
+  s32 Entrance_OverrideGiantsChamberExit(s32 lairScene);
   }
 }  // namespace rnd

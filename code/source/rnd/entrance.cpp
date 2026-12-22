@@ -9,9 +9,6 @@ namespace rnd {
   EntranceOverride rEntranceOverrides[ENTRANCE_OVERRIDES_MAX_COUNT] = {0};
   u16 rBlueWarpOverrides[BLUE_WARP_OVERRIDES_COUNT] = {0};
 
-  // Destination of a first clear's blue warp, used once the Giants' Chamber cutscene exits.
-  static u16 giantsChamberExitOverride = 0;
-
   // Odolwa's warp to the Deku Princess's room is kept; the room's own exit is shuffled instead.
   static constexpr u16 rDekuPrincessRoomEntrance = 0x3010;
 
@@ -74,51 +71,51 @@ namespace rnd {
     }
   }
 
+  // Repeat clears only. A first clear goes to the Giants' Chamber (0xCC00), and its destination is
+  // picked when that cutscene ends, see Entrance_OverrideGiantsChamberExit.
   void Entrance_OverrideBlueWarp(void) {
     game::GlobalContext* gctx = GetContext().gctx;
     const s32 boss = Entrance_GetBossIndex(gctx->scene);
-    if (boss < 0)
+    if (boss < 0 || rBlueWarpOverrides[boss] == 0)
       return;
-    giantsChamberExitOverride = 0;
-    const u16 destination = rBlueWarpOverrides[boss];
-    if (destination == 0)
+    if (gctx->next_entrance == 0xCC00 || gctx->next_entrance == rDekuPrincessRoomEntrance)
       return;
 
-    if (gctx->next_entrance == 0xCC00) {
-      giantsChamberExitOverride = destination;
-    } else if (gctx->next_entrance != rDekuPrincessRoomEntrance) {
-      gctx->next_entrance = destination;
-      // The vanilla destination may have queued its region's clear cutscene.
-      game::GetCommonData().next_cutscene_index = 0xFFEF;
-    }
-#if defined ENABLE_DEBUG || defined DEBUG_PRINT
-    rnd::util::Print("%s: boss %d warp -> %#06x\n", __func__, boss, destination);
-#endif
-  }
-
-  bool Entrance_OverrideGiantsChamberExit(void) {
-    game::GlobalContext* gctx = GetContext().gctx;
-    if (giantsChamberExitOverride == 0 || gctx->next_entrance == 0xCC00)
-      return false;
-
-    const u16 destination = giantsChamberExitOverride;
-    giantsChamberExitOverride = 0;
-    if (gctx->next_entrance == rDekuPrincessRoomEntrance)
-      return false;
-
-    gctx->next_entrance = destination;
+    gctx->next_entrance = rBlueWarpOverrides[boss];
+    // The vanilla destination may have queued its region's clear cutscene.
     game::GetCommonData().next_cutscene_index = 0xFFEF;
-    return true;
+#if defined ENABLE_DEBUG || defined DEBUG_PRINT
+    rnd::util::Print("%s: boss %d warp -> %#06x\n", __func__, boss, gctx->next_entrance);
+#endif
   }
 
-  void Entrance_UpdateGiantsChamberExit(void) {
+  // Called when the Giants' Chamber cutscene ends, before the game picks the destination from the
+  // lair the player warped from. Returns the lair to let the game do that, or 0 (no lair) if the
+  // scene change was set up here.
+  s32 Entrance_OverrideGiantsChamberExit(s32 lairScene) {
+    const game::SceneId lair = (game::SceneId)lairScene;
+    const s32 boss = Entrance_GetBossIndex(lair);
+    if (boss < 0 || rBlueWarpOverrides[boss] == 0 || lair == game::SceneId::OdolwaLair)
+      return lairScene;
+
     game::GlobalContext* gctx = GetContext().gctx;
-    if (giantsChamberExitOverride == 0 || gctx->field_C529_one_to_clear_input == 0 || gctx->next_entrance == 0xCC00)
-      return;
+    game::CommonData& cdata = game::GetCommonData();
+    // The regions still have to clear. Mountain Village's flag is normally set by the thaw cutscene
+    // on arrival there, and Great Bay's by the code this skips.
+    if (lair == game::SceneId::GohtLair)
+      cdata.save.week_event_reg_33.WEEKEVENTREG_CLEARED_SNOWHEAD_TEMPLE = 1;
+    else if (lair == game::SceneId::GyorgLair)
+      cdata.save.week_event_reg_55.WEEKEVENTREG_CLEARED_GREAT_BAY_TEMPLE = 1;
+
+    gctx->next_entrance = rBlueWarpOverrides[boss];
+    cdata.next_cutscene_index = 0;
+    gctx->field_C529_one_to_clear_input = 0x14;
+    gctx->transitionType = 3;
+    gctx->field_C535 = 0;
 #if defined ENABLE_DEBUG || defined DEBUG_PRINT
-    rnd::util::Print("%s: %#06x -> %#06x\n", __func__, gctx->next_entrance, giantsChamberExitOverride);
+    rnd::util::Print("%s: boss %d warp -> %#06x\n", __func__, boss, gctx->next_entrance);
 #endif
-    Entrance_OverrideGiantsChamberExit();
+    return 0;
   }
 
   void Entrance_EnteredLocation(u16 sceneNum) {

@@ -53,8 +53,7 @@ namespace rnd {
       didWarp = true;
     }
 
-    const u16 overriddenEntrance =
-        Entrance_OverrideGiantsChamberExit() ? gctx->next_entrance : Entrance_OverrideNextIndex(gctx->next_entrance);
+    const u16 overriddenEntrance = Entrance_OverrideNextIndex(gctx->next_entrance);
     if (overriddenEntrance != gctx->next_entrance) {
       gctx->next_entrance = overriddenEntrance;
       if (didWarp)

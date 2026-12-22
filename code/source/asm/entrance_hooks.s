@@ -50,3 +50,10 @@ hook_BlueWarpDestination:
     pop {r0-r12, lr}
     strb r5,[r4,#0x529]
     bx lr
+
+.global hook_GiantsChamberExit
+hook_GiantsChamberExit:
+    push {r4, lr}
+    ldrsh r0,[r0,#0xA] @Scene of the lair the player warped from.
+    bl Entrance_OverrideGiantsChamberExit
+    pop {r4, pc}

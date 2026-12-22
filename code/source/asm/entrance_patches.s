@@ -29,3 +29,8 @@ patch_GreatBayTempleExitNextEntrance:
 .global patch_BlueWarpDestination
 patch_BlueWarpDestination:
     bl hook_BlueWarpDestination
+
+.section .patch_GiantsChamberExit
+.global patch_GiantsChamberExit
+patch_GiantsChamberExit:
+    bl hook_GiantsChamberExit
