@@ -9,9 +9,6 @@ namespace rnd {
   EntranceOverride rEntranceOverrides[ENTRANCE_OVERRIDES_MAX_COUNT] = {0};
   u16 rBlueWarpOverrides[BLUE_WARP_OVERRIDES_COUNT] = {0};
 
-  // Odolwa's warp to the Deku Princess's room is kept; the room's own exit is shuffled instead.
-  static constexpr u16 rDekuPrincessRoomEntrance = 0x3010;
-
   void Entrance_Init(void) {
 #if ENTRANCE_TEST == 1
     // Hard-coded test for the plumbing (make entrance_test=1):
@@ -56,10 +53,10 @@ namespace rnd {
     return nextEntranceIndex;
   }
 
+  // Index into rBlueWarpOverrides. Odolwa (0) is left out: his warp always leads to the Deku
+  // Princess's room, by way of the cutscene that cleans the swamp, and that room's exit is shuffled.
   static s32 Entrance_GetBossIndex(game::SceneId scene) {
     switch (scene) {
-    case game::SceneId::OdolwaLair:
-      return 0;
     case game::SceneId::GohtLair:
       return 1;
     case game::SceneId::TwinmoldLair:
@@ -76,18 +73,12 @@ namespace rnd {
   void Entrance_OverrideBlueWarp(void) {
     game::GlobalContext* gctx = GetContext().gctx;
     const s32 boss = Entrance_GetBossIndex(gctx->scene);
-    if (boss < 0 || rBlueWarpOverrides[boss] == 0)
-      return;
-    if (gctx->next_entrance == 0xCC00 || gctx->next_entrance == rDekuPrincessRoomEntrance)
+    if (boss < 0 || rBlueWarpOverrides[boss] == 0 || gctx->next_entrance == 0xCC00)
       return;
 
     gctx->next_entrance = rBlueWarpOverrides[boss];
-    game::CommonData& cdata = game::GetCommonData();
     // The vanilla destination may have queued its region's clear cutscene.
-    cdata.next_cutscene_index = 0xFFEF;
-    // Woodfall's cutscene is what cleans the swamp, the other regions are already cleared by now.
-    if (boss == 0)
-      cdata.save.week_event_reg_20.WEEKEVENTREG_20_02 = 1;
+    game::GetCommonData().next_cutscene_index = 0xFFEF;
 #if defined ENABLE_DEBUG || defined DEBUG_PRINT
     rnd::util::Print("%s: boss %d warp -> %#06x\n", __func__, boss, gctx->next_entrance);
 #endif
@@ -99,7 +90,7 @@ namespace rnd {
   s32 Entrance_OverrideGiantsChamberExit(s32 lairScene) {
     const game::SceneId lair = (game::SceneId)lairScene;
     const s32 boss = Entrance_GetBossIndex(lair);
-    if (boss < 0 || rBlueWarpOverrides[boss] == 0 || lair == game::SceneId::OdolwaLair)
+    if (boss < 0 || rBlueWarpOverrides[boss] == 0)
       return lairScene;
 
     game::GlobalContext* gctx = GetContext().gctx;
