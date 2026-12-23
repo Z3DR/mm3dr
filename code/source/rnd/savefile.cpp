@@ -931,6 +931,18 @@ namespace rnd {
     }
   }
 
+  void SaveFile_SetEntranceDiscovered(u16 row) {
+    if (row == 0 || row > SAVEFILE_ENTRANCES_MAX)
+      return;
+    gExtSaveData.entrancesDiscovered[(row - 1) / 32] |= 1u << ((row - 1) % 32);
+  }
+
+  bool SaveFile_GetIsEntranceDiscovered(u16 row) {
+    if (row == 0 || row > SAVEFILE_ENTRANCES_MAX)
+      return false;
+    return (gExtSaveData.entrancesDiscovered[(row - 1) / 32] & (1u << ((row - 1) % 32))) != 0;
+  }
+
   extern "C" {
   void SaveFile_LoadExtSaveData() {
     IceTrap_Reset();

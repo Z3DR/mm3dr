@@ -53,7 +53,11 @@ namespace rnd {
       didWarp = true;
     }
 
-    const u16 overriddenEntrance = Entrance_OverrideNextIndex(gctx->next_entrance);
+    // A cutscene layer (low digit) means the next scene is itself a cutscene, such as the Milk Bar
+    // in the credits. Those are not doors, so leave them alone.
+    const bool isCutsceneScene = (gctx->next_entrance & 0xF) != 0;
+    const u16 overriddenEntrance =
+        isCutsceneScene ? gctx->next_entrance : Entrance_OverrideNextIndex(gctx->next_entrance);
     if (overriddenEntrance != gctx->next_entrance) {
       gctx->next_entrance = overriddenEntrance;
       if (didWarp)

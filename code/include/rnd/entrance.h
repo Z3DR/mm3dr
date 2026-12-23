@@ -7,15 +7,38 @@
 namespace rnd {
 #define ENTRANCE_OVERRIDES_MAX_COUNT 256
   struct EntranceOverride {
-    u16 index;     // Vanilla entrance
-    u16 override;  // Entrance to use instead
-    u16 flags;     // Reserved for one-way / alias handling.
-    u16 reserved;  // Reserved for blue warp / boss room pairing.
+    u16 index;       // Vanilla entrance
+    u16 override;    // Entrance to use instead
+    u16 flags;       // Reserved for one-way / alias handling.
+    u16 trackerRow;  // Row of gEntranceTracker this door reveals, counted from 1. 0 for none.
   };
   static_assert(sizeof(EntranceOverride) == 8);
 
+#define GROTTO_OVERRIDES_MAX_COUNT 32
+  struct GrottoOverride {
+    u16 entrance;
+    u16 override;
+    u8 data;
+    u8 overrideData;
+    u16 trackerRow;
+  };
+  static_assert(sizeof(GrottoOverride) == 8);
+
+#define ENTRANCE_TRACKER_STRING_SIZE 6144
+  struct EntranceTrackerRow {
+    u16 doorStrOffset;
+    u16 leadsToStrOffset;
+  };
+  struct EntranceTracker {
+    u16 rowCount;
+    EntranceTrackerRow rows[SAVEFILE_ENTRANCES_MAX];
+    char stringData[ENTRANCE_TRACKER_STRING_SIZE];
+  };
+
   extern "C" {
   extern EntranceOverride rEntranceOverrides[ENTRANCE_OVERRIDES_MAX_COUNT];
+  extern GrottoOverride rGrottoOverrides[GROTTO_OVERRIDES_MAX_COUNT];
+  extern EntranceTracker gEntranceTracker;
 
 #define BLUE_WARP_OVERRIDES_COUNT 4
   extern u16 rBlueWarpOverrides[BLUE_WARP_OVERRIDES_COUNT];
@@ -23,6 +46,7 @@ namespace rnd {
   void Entrance_Init(void);
   u16 Entrance_OverrideNextIndex(u16 nextEntranceIndex);
   void Entrance_EnteredLocation(u16);
+  void Entrance_OverrideGrotto(game::act::Actor* hole, game::GlobalContext* gctx);
   void Entrance_OverrideBlueWarp(void);
   s32 Entrance_OverrideGiantsChamberExit(s32 lairScene);
   }

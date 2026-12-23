@@ -5,8 +5,17 @@
 #endif
 
 namespace rnd {
+  static constexpr u16 GENERIC_GROTTO = 0x1440;
+  static constexpr u16 BEAN_GROTTO_EXIT = 0x5090;
+  static constexpr u16 CLOCK_TOWER_DOOR = 0xC010;
+  static constexpr u16 CLOCK_TOWER_EXIT = 0xD800;
+
+  static bool enteredClockTowerByDoor = false;
+
   extern "C" {
   EntranceOverride rEntranceOverrides[ENTRANCE_OVERRIDES_MAX_COUNT] = {0};
+  GrottoOverride rGrottoOverrides[GROTTO_OVERRIDES_MAX_COUNT] = {0};
+  EntranceTracker gEntranceTracker = {0};
   u16 rBlueWarpOverrides[BLUE_WARP_OVERRIDES_COUNT] = {0};
 
   void Entrance_Init(void) {
@@ -35,6 +44,16 @@ namespace rnd {
       return nextEntranceIndex;
 
     const u16 base = nextEntranceIndex & 0xFFF0;
+    if (base == BEAN_GROTTO_EXIT && rGrottoOverrides[0].entrance != 0 &&
+        GetContext().gctx->scene == game::SceneId::Grottos)
+      return 0xFFFF;
+
+    // Song of Time and new cycles also lead here, and have to stay in South Clock Town. So does
+    // leaving the tower after waking up inside it.
+    if (base == CLOCK_TOWER_EXIT &&
+        (GetContext().gctx->scene != game::SceneId::ClockTowerInterior || !enteredClockTowerByDoor))
+      return nextEntranceIndex;
+
     for (u32 i = 0; i < ENTRANCE_OVERRIDES_MAX_COUNT; i++) {
       const EntranceOverride& entry = rEntranceOverrides[i];
       if (Entrance_IsListEnd(entry))
@@ -42,7 +61,9 @@ namespace rnd {
       if (entry.index != base)
         continue;
 
+      SaveFile_SetEntranceDiscovered(entry.trackerRow);
       u16 replacement = entry.override;
+      enteredClockTowerByDoor = replacement == CLOCK_TOWER_DOOR;
       if ((replacement >> 9) == (nextEntranceIndex >> 9))
         replacement |= nextEntranceIndex & 0xF;
 #if defined ENABLE_DEBUG || defined DEBUG_PRINT
@@ -53,8 +74,44 @@ namespace rnd {
     return nextEntranceIndex;
   }
 
-  // Index into rBlueWarpOverrides. Odolwa (0) is left out: his warp always leads to the Deku
-  // Princess's room, by way of the cutscene that cleans the swamp, and that room's exit is shuffled.
+  static const GrottoOverride* Entrance_FindGrotto(u16 entrance, u8 data) {
+    for (const GrottoOverride& entry : rGrottoOverrides) {
+      if (entry.entrance == 0)
+        break;
+      // The upper bits of a generic grotto only pick the vanilla item, and vary with the day.
+      const u8 mask = entrance == GENERIC_GROTTO ? 0x1F : 0xFF;
+      if (entry.entrance == entrance && (entry.data & mask) == (data & mask))
+        return &entry;
+    }
+    return nullptr;
+  }
+
+  void Entrance_OverrideGrotto(game::act::Actor* hole, game::GlobalContext* gctx) {
+    // These holes take their destination from the scene's exit list, such as the Deku Playground's.
+    const bool isSceneExit = (hole->params & 0x300) == 0x300;
+    const u16 entrance = gctx->next_entrance;
+    const GrottoOverride* grotto = Entrance_FindGrotto(entrance, isSceneExit ? 0 : hole->params & 0xFF);
+    if (grotto == nullptr) {
+      if (isSceneExit)
+        gctx->next_entrance = Entrance_OverrideNextIndex(entrance);
+      return;
+    }
+
+    game::RespawnData& returnPoint = game::GetCommonData().sub13s[3];
+    if (isSceneExit) {
+      // Sets sub13 respawn points.
+      util::GetPointer<void(game::GlobalContext*, int, int)>(0x226EA8)(gctx, 3, 0x4FF);
+      returnPoint.pos = hole->pos.pos;
+      returnPoint.yaw = hole->initial_pos.rot.y;
+    }
+    returnPoint.data = grotto->overrideData;
+    gctx->next_entrance = grotto->override;
+    SaveFile_SetEntranceDiscovered(grotto->trackerRow);
+#if defined ENABLE_DEBUG || defined DEBUG_PRINT
+    rnd::util::Print("%s: %#06x -> %#06x\n", __func__, entrance, gctx->next_entrance);
+#endif
+  }
+
   static s32 Entrance_GetBossIndex(game::SceneId scene) {
     switch (scene) {
     case game::SceneId::GohtLair:
@@ -68,8 +125,6 @@ namespace rnd {
     }
   }
 
-  // Repeat clears only. A first clear goes to the Giants' Chamber (0xCC00), and its destination is
-  // picked when that cutscene ends, see Entrance_OverrideGiantsChamberExit.
   void Entrance_OverrideBlueWarp(void) {
     game::GlobalContext* gctx = GetContext().gctx;
     const s32 boss = Entrance_GetBossIndex(gctx->scene);
@@ -84,9 +139,6 @@ namespace rnd {
 #endif
   }
 
-  // Called when the Giants' Chamber cutscene ends, before the game picks the destination from the
-  // lair the player warped from. Returns the lair to let the game do that, or 0 (no lair) if the
-  // scene change was set up here.
   s32 Entrance_OverrideGiantsChamberExit(s32 lairScene) {
     const game::SceneId lair = (game::SceneId)lairScene;
     const s32 boss = Entrance_GetBossIndex(lair);

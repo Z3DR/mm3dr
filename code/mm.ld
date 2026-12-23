@@ -413,6 +413,14 @@ SECTIONS{
     *(.patch_GreatBayTempleExitNextEntrance)
   }
 
+  .patch_PotionShopExit 0x26ADD0 : {
+    *(.patch_PotionShopExit)
+  }
+
+  .patch_HoneyAndDarlingExit 0x2B513C : {
+    *(.patch_HoneyAndDarlingExit)
+  }
+
   .patch_EnteringLocation 0x23AA54 : {
     *(.patch_EnteringLocation)
   }
@@ -458,6 +466,10 @@ SECTIONS{
   .patch_RemoveMeetMaskCutScene 0x2bec9c : {
     *(.patch_RemoveMeetMaskCutScene)
   } */
+
+  .patch_DekuPlaygroundExitNextEntrance 0x2AA3C4 : {
+    *(.patch_DekuPlaygroundExitNextEntrance)
+  }
 
   .patch_FasterBlockMovement 0x2AC634 : {
     *(.patch_FasterBlockMovement)
@@ -683,6 +695,10 @@ SECTIONS{
 
   .patch_EnKujiyaSetLotteryBitRevealed 0x39D7D0 : {
     *(.patch_EnKujiyaSetLotteryBitRevealed)
+  }
+
+  .patch_MusicBoxHouseExit 0x3A30B8 : {
+    *(.patch_MusicBoxHouseExit)
   }
 
   .patch_DmChar03ModelDraw 0x3B9254 : {
@@ -983,6 +999,10 @@ SECTIONS{
 
   .patch_RemoveChestGlowFromNonOrnateChests 0x588068 : {
     *(.patch_RemoveChestGlowFromNonOrnateChests)
+  }
+
+  .patch_GrottoEntrance 0x58A93C : {
+    *(.patch_GrottoEntrance)
   }
 
   .patch_EnGiantDrawGiantIfMoonRequirementsMet 0x58AB24 : {

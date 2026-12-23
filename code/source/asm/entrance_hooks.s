@@ -26,7 +26,7 @@ hook_AdjustMoonEntryRequirements:
 .global hook_ExitListNextEntrance
 hook_ExitListNextEntrance:
     push {r1-r12, lr}
-    sub sp,sp,#0x4 @Keep the stack 8-byte aligned for the C call (13 registers pushed).
+    sub sp,sp,#0x4
     ldrh r0,[r0,#0x0]
     bl Entrance_OverrideNextIndex
     add sp,sp,#0x4
@@ -36,7 +36,7 @@ hook_ExitListNextEntrance:
 .global hook_GreatBayTempleExitNextEntrance
 hook_GreatBayTempleExitNextEntrance:
     push {r1-r12, lr}
-    sub sp,sp,#0x4 @Keep the stack 8-byte aligned for the C call (13 registers pushed).
+    sub sp,sp,#0x4
     bl Entrance_OverrideNextIndex
     add sp,sp,#0x4
     pop {r1-r12, lr}
@@ -57,3 +57,48 @@ hook_GiantsChamberExit:
     ldrsh r0,[r0,#0xA] @Scene of the lair the player warped from.
     bl Entrance_OverrideGiantsChamberExit
     pop {r4, pc}
+
+@ The actors below throw the player out of a building by writing the entrance themselves.
+.global hook_HoneyAndDarlingExit
+hook_HoneyAndDarlingExit:
+    push {r1-r12, lr}
+    sub sp,sp,#0x4
+    bl Entrance_OverrideNextIndex
+    add sp,sp,#0x4
+    pop {r1-r12, lr}
+    strh r0,[r1,r4]
+    bx lr
+
+.global hook_PotionShopExit
+hook_PotionShopExit:
+    push {r0,r2-r12, lr}
+    sub sp,sp,#0x4
+    mov r0,r1
+    bl Entrance_OverrideNextIndex
+    mov r1,r0
+    add sp,sp,#0x4
+    pop {r0,r2-r12, lr}
+    strh r1,[r0,#0x2E]
+    bx lr
+
+.global hook_MusicBoxHouseExit
+hook_MusicBoxHouseExit:
+    push {r0,r2-r12, lr}
+    sub sp,sp,#0x4
+    mov r0,r1
+    bl Entrance_OverrideNextIndex
+    mov r1,r0
+    add sp,sp,#0x4
+    pop {r0,r2-r12, lr}
+    strh r1,[r5,#0x2E]
+    bx lr
+
+.global hook_GrottoEntrance
+hook_GrottoEntrance:
+    push {r0-r12, lr}
+    mov r0,r4
+    mov r1,r5
+    bl Entrance_OverrideGrotto
+    pop {r0-r12, lr}
+    str r0,[r4,#0x250]
+    bx lr
