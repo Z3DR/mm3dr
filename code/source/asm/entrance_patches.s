@@ -20,6 +20,11 @@ patch_ExitListNextEntrance:
 patch_ExitListIndirectEntrance:
     bl hook_ExitListNextEntrance
 
+.section .patch_DekuPlaygroundExitNextEntrance
+.global patch_DekuPlaygroundExitNextEntrance
+patch_DekuPlaygroundExitNextEntrance:
+    bl hook_ExitListNextEntrance
+
 .section .patch_GreatBayTempleExitNextEntrance
 .global patch_GreatBayTempleExitNextEntrance
 patch_GreatBayTempleExitNextEntrance:
@@ -34,3 +39,23 @@ patch_BlueWarpDestination:
 .global patch_GiantsChamberExit
 patch_GiantsChamberExit:
     bl hook_GiantsChamberExit
+
+.section .patch_HoneyAndDarlingExit
+.global patch_HoneyAndDarlingExit
+patch_HoneyAndDarlingExit:
+    bl hook_HoneyAndDarlingExit
+
+.section .patch_PotionShopExit
+.global patch_PotionShopExit
+patch_PotionShopExit:
+    bl hook_PotionShopExit
+
+.section .patch_MusicBoxHouseExit
+.global patch_MusicBoxHouseExit
+patch_MusicBoxHouseExit:
+    bl hook_MusicBoxHouseExit
+
+.section .patch_GrottoEntrance
+.global patch_GrottoEntrance
+patch_GrottoEntrance:
+    bl hook_GrottoEntrance

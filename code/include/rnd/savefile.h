@@ -7,9 +7,10 @@
 #include "z3d/z3DVec.h"
 
 // Increment the version number whenever the ExtSaveData structure is changed
-#define EXTSAVEDATA_VERSION 30
+#define EXTSAVEDATA_VERSION 31
 #define SAVEFILE_SCENES_DISCOVERED_IDX_COUNT 4
 #define SAVEFILE_SPOILER_ITEM_MAX 512
+#define SAVEFILE_ENTRANCES_MAX 96
 
 namespace rnd {
   // Inventory slot 10 holds the Magic Bean item; its stack count lives in item_counts[15].
@@ -40,6 +41,8 @@ namespace rnd {
   void SaveFile_SetSceneDiscovered(u16 sceneNum);
   void SaveFile_LoadExtSaveData(u32 saveNumber);
   u8 SaveFile_GetIsSceneDiscovered(u8 sceneNum);
+  void SaveFile_SetEntranceDiscovered(u16 row);
+  bool SaveFile_GetIsEntranceDiscovered(u16 row);
   extern "C" {
   void SaveFile_Init(game::GlobalContext*, game::SaveFile*);
   void SaveFile_SaveExtSaveData();
@@ -172,6 +175,7 @@ namespace rnd {
     };
     CowMilkedRegister cowMilked;
     u32 scenesDiscovered[SAVEFILE_SCENES_DISCOVERED_IDX_COUNT];
+    u32 entrancesDiscovered[SAVEFILE_ENTRANCES_MAX / 32];
     u8 itemCollected[SAVEFILE_SPOILER_ITEM_MAX];
     u8 chestRewarded[116][32];  // Reward table that's stored by scene and chest param/flag.
     game::ItemId collectedTradeItems[9];

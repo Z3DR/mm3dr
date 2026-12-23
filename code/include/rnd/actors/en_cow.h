@@ -6,12 +6,12 @@
 #include "rnd/savefile.h"
 
 namespace rnd {
-  static const u32 COW_ANY_ENTRANCE = 0x00;
+  static const u8 COW_ANY_GROTTO = 0x00;
 
   struct CowEntry {
     u8 gameScene;
     u8 room;
-    u32 returnEntrance;
+    u8 grottoData;
     s16 x, y, z;
     u8 keyScene;
     u8 index;

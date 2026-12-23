@@ -8,6 +8,7 @@ namespace rnd {
 
   static s16 allItemsScroll = 0;
   static s16 groupItemsScroll = 0;
+  static s16 entrancesScroll = 0;
   static s8 currentItemGroup = 1;
 
   static s32 curMenuIdx = 0;
@@ -203,7 +204,7 @@ namespace rnd {
         nextStr = "Change group";
         Draw_DrawString(offsetX, textY, COLOR_TITLE, nextStr);
         offsetX += (strlen(nextStr) + 1) * SPACING_X;
-      } else if (curMenuIdx == PAGE_ITEMTRACKER_ALL || curMenuIdx == PAGE_ENTRANCETRACKER_ALL) {
+      } else if (curMenuIdx == PAGE_ITEMTRACKER_ALL) {
         Draw_DrawIcon(offsetX, promptY, COLOR_BUTTON_A, ICON_BUTTON_A);
         offsetX += buttonSpacing;
         nextStr = "Toggle Legend";
@@ -660,6 +661,38 @@ namespace rnd {
                       MAX_ENTRY_LINES);
   }
 
+  static void Gfx_DrawEntranceTracker(void) {
+    const u16 rowCount = gEntranceTracker.rowCount;
+    u16 discoveredCount = 0;
+    for (u16 row = 1; row <= rowCount; ++row) {
+      if (SaveFile_GetIsEntranceDiscovered(row))
+        discoveredCount++;
+    }
+
+    const u16 firstRow = entrancesScroll + 1;
+    u16 lastRow = entrancesScroll + MAX_ENTRY_LINES;
+    if (lastRow > rowCount)
+      lastRow = rowCount;
+    Draw_DrawFormattedString(10, 16, COLOR_TITLE, "Entrances - (%d - %d) / %d", firstRow, lastRow, rowCount);
+    Draw_DrawFormattedString(SCREEN_BOT_WIDTH - 10 - (SPACING_X * 6), 16,
+                             discoveredCount == rowCount ? COLOR_GREEN : COLOR_WHITE, "%5.1f%%",
+                             ((float)discoveredCount / (float)rowCount) * 100.0f);
+
+    const u16 listTopY = 32;
+    for (u16 row = firstRow; row <= lastRow; ++row) {
+      const EntranceTrackerRow& names = gEntranceTracker.rows[row - 1];
+      const bool isDiscovered = SaveFile_GetIsEntranceDiscovered(row);
+      const u32 color = isDiscovered ? COLOR_GREEN : COLOR_WHITE;
+      const u32 doorPosY = listTopY + ((SPACING_SMALL_Y + 1) * (row - firstRow) * 2);
+      Draw_DrawString_Small(10, doorPosY, color, &gEntranceTracker.stringData[names.doorStrOffset]);
+      Draw_DrawString_Small(10 + (SPACING_SMALL_X * 2), doorPosY + SPACING_SMALL_Y, color,
+                            isDiscovered ? &gEntranceTracker.stringData[names.leadsToStrOffset] : "???");
+    }
+
+    Gfx_DrawScrollBar(SCREEN_BOT_WIDTH - 3, listTopY, SCREEN_BOT_HEIGHT - 40 - listTopY, entrancesScroll, rowCount,
+                      MAX_ENTRY_LINES);
+  }
+
   // Table-driven so a new option is one row here plus its getter/setter.
   typedef struct {
     const char* name;
@@ -866,8 +899,8 @@ namespace rnd {
       Gfx_DrawSpoilerData,
       Gfx_DrawItemTracker,  // All
       Gfx_DrawItemTracker,  // Groups
-      NULL,                 // PAGE_ENTRANCETRACKER_ALL    (not implemented)
-      NULL,                 // PAGE_ENTRANCETRACKER_GROUPS (not implemented)
+      Gfx_DrawEntranceTracker,
+      NULL,  // PAGE_ENTRANCETRACKER_GROUPS (not implemented)
       Gfx_DrawOptions,
   };
 
@@ -1011,6 +1044,24 @@ namespace rnd {
         }
       }
 
+      if (curMenuIdx == PAGE_ENTRANCETRACKER_ALL) {
+        const u16 rowCount = gEntranceTracker.rowCount;
+        s16 scrollDelta = 0;
+        if (pressed & (BUTTON_LEFT | CPAD_LEFT)) {
+          scrollDelta = -MAX_ENTRY_LINES;
+        } else if (pressed & (BUTTON_RIGHT | CPAD_RIGHT)) {
+          scrollDelta = MAX_ENTRY_LINES;
+        } else if (pressed & (BUTTON_UP | CPAD_UP)) {
+          scrollDelta = -1;
+        } else if (pressed & (BUTTON_DOWN | CPAD_DOWN)) {
+          scrollDelta = 1;
+        }
+        if (scrollDelta != 0) {
+          entrancesScroll = Gfx_Scroll(entrancesScroll, scrollDelta, rowCount);
+          handledInput = true;
+        }
+      }
+
       if (!handledInput && curMenuIdx == PAGE_OPTIONS && tunicPageOpen) {
         const s16 formCount = (s16)TunicForm::Count;
         const TunicForm form = (TunicForm)tunicCursor;
@@ -1144,6 +1195,10 @@ namespace rnd {
     if (gSpoilerData.ItemLocationsCount == 0) {
       menu_draw_funcs[PAGE_ITEMTRACKER_ALL] = NULL;
       menu_draw_funcs[PAGE_ITEMTRACKER_GROUPS] = NULL;
+    }
+
+    if (gEntranceTracker.rowCount == 0) {
+      menu_draw_funcs[PAGE_ENTRANCETRACKER_ALL] = NULL;
     }
 
     // Call these to go to the first non-empty group page

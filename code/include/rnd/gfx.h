@@ -5,6 +5,7 @@
 #include "rnd/custom_models.h"
 #include "rnd/draw.h"
 #include "rnd/dungeon.h"
+#include "rnd/entrance.h"
 #include "rnd/input.h"
 #include "rnd/rheap.h"
 #include "rnd/savefile.h"
