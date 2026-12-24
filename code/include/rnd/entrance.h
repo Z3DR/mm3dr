@@ -12,7 +12,7 @@ namespace rnd {
     u16 flags;       // Reserved for one-way / alias handling.
     u16 trackerRow;  // Row of gEntranceTracker this door reveals, counted from 1. 0 for none.
   };
-  static_assert(sizeof(EntranceOverride) == 8);
+  static_assert(sizeof(EntranceOverride) == 0x08);
 
 #define GROTTO_OVERRIDES_MAX_COUNT 32
   struct GrottoOverride {
@@ -22,7 +22,18 @@ namespace rnd {
     u8 overrideData;
     u16 trackerRow;
   };
-  static_assert(sizeof(GrottoOverride) == 8);
+  static_assert(sizeof(GrottoOverride) == 0x08);
+
+#define GROTTO_RETURNS_COUNT 2
+  struct GrottoReturn {
+    u16 exit;
+    u16 entrance;
+    s16 pos[3];
+    s16 yaw;
+    u16 room;
+    u16 trackerRow;
+  };
+  static_assert(sizeof(GrottoReturn) == 0x10);
 
 #define ENTRANCE_TRACKER_STRING_SIZE 6144
   struct EntranceTrackerRow {
@@ -38,6 +49,7 @@ namespace rnd {
   extern "C" {
   extern EntranceOverride rEntranceOverrides[ENTRANCE_OVERRIDES_MAX_COUNT];
   extern GrottoOverride rGrottoOverrides[GROTTO_OVERRIDES_MAX_COUNT];
+  extern GrottoReturn rGrottoReturns[GROTTO_RETURNS_COUNT];
   extern EntranceTracker gEntranceTracker;
 
 #define BLUE_WARP_OVERRIDES_COUNT 4
