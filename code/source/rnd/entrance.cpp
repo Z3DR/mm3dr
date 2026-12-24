@@ -6,7 +6,6 @@
 
 namespace rnd {
   static constexpr u16 GENERIC_GROTTO = 0x1440;
-  static constexpr u16 BEAN_GROTTO_EXIT = 0x5090;
   static constexpr u16 CLOCK_TOWER_DOOR = 0xC010;
   static constexpr u16 CLOCK_TOWER_EXIT = 0xD800;
 
@@ -15,6 +14,7 @@ namespace rnd {
   extern "C" {
   EntranceOverride rEntranceOverrides[ENTRANCE_OVERRIDES_MAX_COUNT] = {0};
   GrottoOverride rGrottoOverrides[GROTTO_OVERRIDES_MAX_COUNT] = {0};
+  GrottoReturn rGrottoReturns[GROTTO_RETURNS_COUNT] = {0};
   EntranceTracker gEntranceTracker = {0};
   u16 rBlueWarpOverrides[BLUE_WARP_OVERRIDES_COUNT] = {0};
 
@@ -38,14 +38,33 @@ namespace rnd {
     return entry.index == 0 && entry.override == 0;
   }
 
+  static bool Entrance_SetGrottoReturn(u16 exit) {
+    for (const GrottoReturn& entry : rGrottoReturns) {
+      if (entry.exit == 0 || entry.exit != exit)
+        continue;
+
+      game::RespawnData& grottoReturn = game::GetCommonData().sub13s[3];
+      grottoReturn = {};
+      grottoReturn.pos.x = entry.pos[0];
+      grottoReturn.pos.y = entry.pos[1];
+      grottoReturn.pos.z = entry.pos[2];
+      grottoReturn.yaw = entry.yaw;
+      grottoReturn.player_params = 0x4FF;
+      grottoReturn.entrance_index = entry.entrance;
+      grottoReturn.room_index = entry.room;
+      SaveFile_SetEntranceDiscovered(entry.trackerRow);
+      return true;
+    }
+    return false;
+  }
+
   u16 Entrance_OverrideNextIndex(u16 nextEntranceIndex) {
     // 0xFFFF (respawn) and 0xFE00+ (indirect exit codes) are resolved by the game later.
     if (nextEntranceIndex >= 0xFE00)
       return nextEntranceIndex;
 
     const u16 base = nextEntranceIndex & 0xFFF0;
-    if (base == BEAN_GROTTO_EXIT && rGrottoOverrides[0].entrance != 0 &&
-        GetContext().gctx->scene == game::SceneId::Grottos)
+    if (GetContext().gctx->scene == game::SceneId::Grottos && Entrance_SetGrottoReturn(base))
       return 0xFFFF;
 
     // Song of Time and new cycles also lead here, and have to stay in South Clock Town. So does
