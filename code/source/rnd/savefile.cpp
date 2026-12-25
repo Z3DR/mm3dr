@@ -1042,6 +1042,11 @@ namespace rnd {
     else
       util::Write<u8>(msgDataPtr, 0x0, 0x14);
   }
+
+  void SaveFile_RefillPowderKeg() {
+    if (game::HasItem(game::ItemId::PowderKeg))
+      rnd::util::GetPointer<void(game::ItemId, int)>(0x21D440)(game::ItemId::PowderKeg, 1);
+  }
   }
 
 }  // namespace rnd

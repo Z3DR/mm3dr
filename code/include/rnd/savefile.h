@@ -48,6 +48,7 @@ namespace rnd {
   void SaveFile_SaveExtSaveData();
   bool SoundEffectsMuted();
   void SaveFile_UpdateBossExtData();
+  void SaveFile_RefillPowderKeg();
   }
 
   typedef struct {
