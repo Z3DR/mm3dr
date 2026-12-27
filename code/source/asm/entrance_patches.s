@@ -50,6 +50,16 @@ patch_HoneyAndDarlingExit:
 patch_PotionShopExit:
     bl hook_PotionShopExit
 
+.section .patch_SmithyExit
+.global patch_SmithyExit
+patch_SmithyExit:
+    bl hook_ActorExitListNextEntrance
+
+.section .patch_ClosingTimeExit
+.global patch_ClosingTimeExit
+patch_ClosingTimeExit:
+    bl hook_ActorExitListNextEntrance
+
 .section .patch_MusicBoxHouseExit
 .global patch_MusicBoxHouseExit
 patch_MusicBoxHouseExit:

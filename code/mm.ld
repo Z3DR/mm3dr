@@ -417,6 +417,10 @@ SECTIONS{
     *(.patch_PotionShopExit)
   }
 
+  .patch_SmithyExit 0x286644 : {
+    *(.patch_SmithyExit)
+  }
+
   .patch_HoneyAndDarlingExit 0x2B513C : {
     *(.patch_HoneyAndDarlingExit)
   }
@@ -987,6 +991,10 @@ SECTIONS{
 
   .patch_EnJsVictoryCheck 0x57C178 : {
     *(.patch_EnJsVictoryCheck)
+  }
+
+  .patch_ClosingTimeExit 0x58681C : {
+    *(.patch_ClosingTimeExit)
   }
 
   .patch_EnMkNWBNOverride 0x58722C : {
