@@ -93,6 +93,17 @@ hook_MusicBoxHouseExit:
     strh r1,[r5,#0x2E]
     bx lr
 
+.global hook_ActorExitListNextEntrance
+hook_ActorExitListNextEntrance:
+    push {r0,r2-r12, lr}
+    sub sp,sp,#0x4
+    ldrh r0,[r1,#0x0]
+    bl Entrance_OverrideNextIndex
+    mov r1,r0
+    add sp,sp,#0x4
+    pop {r0,r2-r12, lr}
+    bx lr
+
 .global hook_GrottoEntrance
 hook_GrottoEntrance:
     push {r0-r12, lr}
