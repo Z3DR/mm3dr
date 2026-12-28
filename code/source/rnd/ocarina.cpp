@@ -134,6 +134,7 @@ namespace rnd {
     }
 
     const bool keepAudio = gExtSaveData.options.skipSongReplays == (u8)SongReplaysSetting::SONGREPLAYS_SKIP_KEEP_SFX;
+    game::InventoryData::CollectRegister& songs_learned = game::GetCommonData().save.inventory.collect_register;
     EndOcarinaSession(self, keepAudio);
     gctx->msg_context.lastPlayedSong = song;
     gctx->msg_context.ocarinaMode = game::OcarinaMode::OCARINA_MODE_EVENT;
@@ -143,6 +144,18 @@ namespace rnd {
     }
     if (keepAudio) {
       PlaySkippedSongAudio(song);
+    }
+    switch (song) {
+    case game::OcarinaSong::InvertedSongOfTime:
+      if (songs_learned.inverted_song_of_time.Value() != 1)
+        songs_learned.inverted_song_of_time = 1;
+      break;
+    case game::OcarinaSong::SongOfDoubleTime:
+      if (songs_learned.song_of_double_time.Value() != 1)
+        songs_learned.song_of_double_time = 1;
+      break;
+    default:
+      break;
     }
     util::GetPointer<void(game::ui::MessageWindow*)>(0x1D78F0)(self);
     return true;

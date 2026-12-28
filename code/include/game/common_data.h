@@ -174,7 +174,9 @@ namespace game {
       BitField<16, 1, u32> song_of_storms;
       BitField<17, 1, u32> scarecrows_song_icon;
       BitField<18, 1, u32> bombers_notebook;
-      BitField<19, 5, u32> pad_2;
+      BitField<19, 2, u32> pad_2;
+      BitField<22, 1, u32> inverted_song_of_time;
+      BitField<23, 1, u32> song_of_double_time;
       BitField<24, 1, u32> lullaby_intro;
       BitField<25, 3, u32> pad_3;
       BitField<28, 4, u32> heart_container_pieces;
