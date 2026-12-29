@@ -735,4 +735,6 @@ namespace game {
 
   PersistentSceneCycleFlags* GetPersistentCycleStruct();
   void KillAllActorsWithMissingObjects(game::GlobalContext*);
+  void TriggerCutsceneChange(game::GlobalContext*);
+  void SetSub13sRespawn(game::GlobalContext*, int, int);
 }  // namespace game

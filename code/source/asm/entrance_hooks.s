@@ -114,6 +114,31 @@ hook_ActorExitListNextEntrance:
     pop {r0,r2-r12, lr}
     bx lr
 
+@ Guards skip the exit when it already is the next entrance, so override it before they compare.
+.global hook_PirateGuardExit
+hook_PirateGuardExit:
+    push {r0-r1,r3-r12, lr}
+    sub sp,sp,#0x4
+    cpy r0,r2
+    bl Entrance_OverrideNextIndex
+    cpy r2,r0
+    add sp,sp,#0x4
+    pop {r0-r1,r3-r12, lr}
+    cmp r2,r3
+    bx lr
+
+.global hook_AveilExit
+hook_AveilExit:
+    push {r0-r1,r3-r12, lr}
+    sub sp,sp,#0x4
+    cpy r0,r2
+    bl Entrance_OverrideNextIndex
+    cpy r2,r0
+    add sp,sp,#0x4
+    pop {r0-r1,r3-r12, lr}
+    cmp r2,r4
+    bx lr
+
 .global hook_GrottoEntrance
 hook_GrottoEntrance:
     push {r0-r12, lr}

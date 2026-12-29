@@ -69,6 +69,7 @@ namespace rnd {
   u16 Entrance_OverrideNextIndex(u16 nextEntranceIndex);
   u16 Entrance_OverrideExitList(u16 nextEntranceIndex);
   void Entrance_EnteredLocation(u16);
+  void Entrance_Update(game::GlobalContext* gctx);
   void Entrance_OverrideGrotto(game::act::Actor* hole, game::GlobalContext* gctx);
   void Entrance_OverrideBlueWarp(void);
   s32 Entrance_OverrideGiantsChamberExit(s32 lairScene);

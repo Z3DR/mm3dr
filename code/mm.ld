@@ -445,6 +445,10 @@ SECTIONS{
     *(.patch_LullabyCheckEnJg)
   }
 
+  .patch_AveilExit 0x258150 : {
+    *(.patch_AveilExit)
+  }
+
   .patch_StrayFairyCollectOverride 0x25A6E8 : {
     *(.patch_StrayFairyCollectOverride)
   }
@@ -663,6 +667,14 @@ SECTIONS{
 
   .patch_EnPmOverrideHatModel 0x333100 : {
     *(.patch_EnPmOverrideHatModel)
+  }
+
+  .patch_PirateGuardExit 0x33FA0C : {
+    *(.patch_PirateGuardExit)
+  }
+
+  .patch_PirateGuardChaseExit 0x33FC18 : {
+    *(.patch_PirateGuardChaseExit)
   }
 
   .patch_EnRzHeartPieceFlag 0x33FD68 : {

@@ -296,10 +296,9 @@ namespace game {
   union WeekEventReg20 {
     u8 raw;
 
-    // woodfall temple purification cutscene watched
-    BitField<0, 1, u8> WEEKEVENTREG_CLEARED_WOODFALL_TEMPLE;
+    BitField<0, 1, u8> WEEKEVENTREG_WOODFALL_TEMPLE_RAISED;
 
-    BitField<1, 1, u8> WEEKEVENTREG_20_02;
+    BitField<1, 1, u8> WEEKEVENTREG_CLEARED_WOODFALL_TEMPLE;
     BitField<2, 1, u8> WEEKEVENTREG_20_04;
     BitField<3, 1, u8> WEEKEVENTREG_20_08;
     BitField<4, 1, u8> WEEKEVENTREG_20_10;

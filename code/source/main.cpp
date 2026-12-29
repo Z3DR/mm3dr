@@ -128,6 +128,7 @@ namespace rnd {
       SaveFile_MaintainMagicBeans();
       ItemOverride_Update();
       IceTrap_Update();
+      Entrance_Update(context.gctx);
       Ocarina_Update();
       link::HandleFastOcarina(context.gctx);
       link::HandleFastArrowSwitch(context.gctx->GetPlayerActor());

@@ -8,6 +8,22 @@ namespace rnd {
   static constexpr u16 GENERIC_GROTTO = 0x1440;
   static constexpr u16 CLOCK_TOWER_DOOR = 0xC010;
   static constexpr u16 CLOCK_TOWER_EXIT = 0xD800;
+  static constexpr u16 WOODFALL_FROM_SWAMP = 0x8600;
+  static constexpr u16 WOODFALL_FROM_TEMPLE = 0x8610;
+
+  // Exits the player can only reach with an item. Without it, swimming into the area takes the exit.
+  struct SwimExit {
+    game::SceneId scene;
+    game::ItemId item;
+    s16 minX, maxX;
+    s16 minZ, maxZ;
+    u16 entrance;
+  };
+  static constexpr SwimExit swimExits[] = {
+      {game::SceneId::GreatBayTemple, game::ItemId::Hookshot, -450, 450, 3400, 4400, 0x6A70},
+      {game::SceneId::PirateFortressExterior, game::ItemId::ZoraMask, -3600, -2790, 2080, 2690, 0x6850},
+      {game::SceneId::GreatBayCoast, game::ItemId::ZoraMask, -302, -70, -3436, -3150, 0x7000},
+  };
 
   static bool enteredClockTowerByDoor = false;
   static bool isReturningToHole = false;
@@ -69,6 +85,11 @@ namespace rnd {
       grottoDoorExit = grotto.exit;
       return grotto.entrance;
     }
+
+    // The temple is under the poison water until the player raises it.
+    if (entrance == WOODFALL_FROM_TEMPLE &&
+        !game::GetCommonData().save.week_event_reg_20.WEEKEVENTREG_WOODFALL_TEMPLE_RAISED)
+      return WOODFALL_FROM_SWAMP;
     return entrance;
   }
 
@@ -113,6 +134,27 @@ namespace rnd {
     return isReturningToHole ? 0xFFFF : entrance;
   }
 
+  void Entrance_Update(game::GlobalContext* gctx) {
+    const game::act::Player* player = gctx->GetPlayerActor();
+    if (gctx->field_C529_one_to_clear_input != 0 || !player->flags1.IsSet(game::act::Player::Flag1::InWater))
+      return;
+
+    for (const SwimExit& exit : swimExits) {
+      const auto& pos = player->pos.pos;
+      if (gctx->scene != exit.scene || pos.x < exit.minX || pos.x > exit.maxX || pos.z < exit.minZ || pos.z > exit.maxZ)
+        continue;
+
+      const bool hasItem = exit.item == game::ItemId::ZoraMask ? game::HasMask(exit.item) : game::HasItem(exit.item);
+      if (hasItem)
+        return;
+
+      gctx->next_entrance = Entrance_OverrideNextIndex(exit.entrance);
+      gctx->field_C529_one_to_clear_input = 0x14;
+      game::TriggerCutsceneChange(gctx);
+      return;
+    }
+  }
+
   static const GrottoOverride* Entrance_FindGrotto(u16 entrance, u8 data) {
     for (const GrottoOverride& entry : rGrottoOverrides) {
       if (entry.entrance == 0)
@@ -139,8 +181,7 @@ namespace rnd {
 
     game::RespawnData& returnPoint = game::GetCommonData().sub13s[3];
     if (isSceneExit) {
-      // Sets sub13 respawn points.
-      util::GetPointer<void(game::GlobalContext*, int, int)>(0x226EA8)(gctx, 3, 0x4FF);
+      game::SetSub13sRespawn(gctx, 3, 0x4FF);
       returnPoint.pos = hole->pos.pos;
       returnPoint.yaw = hole->initial_pos.rot.y;
     }

@@ -65,6 +65,21 @@ patch_ClosingTimeExit:
 patch_MusicBoxHouseExit:
     bl hook_MusicBoxHouseExit
 
+.section .patch_AveilExit
+.global patch_AveilExit
+patch_AveilExit:
+    bl hook_AveilExit
+
+.section .patch_PirateGuardExit
+.global patch_PirateGuardExit
+patch_PirateGuardExit:
+    bl hook_PirateGuardExit
+
+.section .patch_PirateGuardChaseExit
+.global patch_PirateGuardChaseExit
+patch_PirateGuardChaseExit:
+    bl hook_PirateGuardExit
+
 .section .patch_GrottoEntrance
 .global patch_GrottoEntrance
 patch_GrottoEntrance:
