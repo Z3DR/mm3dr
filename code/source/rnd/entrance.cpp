@@ -10,11 +10,14 @@ namespace rnd {
   static constexpr u16 CLOCK_TOWER_EXIT = 0xD800;
 
   static bool enteredClockTowerByDoor = false;
+  static bool isReturningToHole = false;
+  static u16 grottoDoorExit = 0;
 
   extern "C" {
   EntranceOverride rEntranceOverrides[ENTRANCE_OVERRIDES_MAX_COUNT] = {0};
   GrottoOverride rGrottoOverrides[GROTTO_OVERRIDES_MAX_COUNT] = {0};
-  GrottoReturn rGrottoReturns[GROTTO_RETURNS_COUNT] = {0};
+  GrottoDestination rGrottos[GROTTOS_COUNT] = {0};
+  GrottoReturn rGrottoReturns[GROTTOS_COUNT] = {0};
   EntranceTracker gEntranceTracker = {0};
   u16 rBlueWarpOverrides[BLUE_WARP_OVERRIDES_COUNT] = {0};
 
@@ -38,35 +41,48 @@ namespace rnd {
     return entry.index == 0 && entry.override == 0;
   }
 
-  static bool Entrance_SetGrottoReturn(u16 exit) {
-    for (const GrottoReturn& entry : rGrottoReturns) {
-      if (entry.exit == 0 || entry.exit != exit)
-        continue;
+  static u16 Entrance_ReturnToHole(const GrottoReturn& hole) {
+    game::CommonData& cdata = game::GetCommonData();
+    game::RespawnData& grottoReturn = cdata.sub13s[3];
+    grottoReturn = {};
+    grottoReturn.pos.x = hole.pos[0];
+    grottoReturn.pos.y = hole.pos[1];
+    grottoReturn.pos.z = hole.pos[2];
+    grottoReturn.yaw = hole.yaw;
+    grottoReturn.player_params = 0x4FF;
+    grottoReturn.entrance_index = hole.entrance;
+    grottoReturn.room_index = hole.room;
+    cdata.field_13624 = 4;  // Respawn from sub13s[3].
+    isReturningToHole = true;
+    return hole.entrance;
+  }
 
-      game::RespawnData& grottoReturn = game::GetCommonData().sub13s[3];
-      grottoReturn = {};
-      grottoReturn.pos.x = entry.pos[0];
-      grottoReturn.pos.y = entry.pos[1];
-      grottoReturn.pos.z = entry.pos[2];
-      grottoReturn.yaw = entry.yaw;
-      grottoReturn.player_params = 0x4FF;
-      grottoReturn.entrance_index = entry.entrance;
-      grottoReturn.room_index = entry.room;
-      SaveFile_SetEntranceDiscovered(entry.trackerRow);
-      return true;
+  // Converts GROTTO_INDEX and GROTTO_RETURN_INDEX values to game entrances.
+  static u16 Entrance_Resolve(u16 entrance) {
+    enteredClockTowerByDoor = entrance == CLOCK_TOWER_DOOR;
+    if (entrance >= GROTTO_RETURN_INDEX && entrance < GROTTO_RETURN_INDEX + GROTTOS_COUNT)
+      return Entrance_ReturnToHole(rGrottoReturns[entrance - GROTTO_RETURN_INDEX]);
+
+    if (entrance >= GROTTO_INDEX && entrance < GROTTO_INDEX + GROTTOS_COUNT) {
+      const GrottoDestination& grotto = rGrottos[entrance - GROTTO_INDEX];
+      game::GetCommonData().sub13s[3].data = grotto.data;
+      grottoDoorExit = grotto.exit;
+      return grotto.entrance;
     }
-    return false;
+    return entrance;
   }
 
   u16 Entrance_OverrideNextIndex(u16 nextEntranceIndex) {
+    isReturningToHole = false;
+    const bool isInGrotto = GetContext().gctx->scene == game::SceneId::Grottos;
+    if (nextEntranceIndex == 0xFFFF && isInGrotto && grottoDoorExit != 0)
+      return grottoDoorExit;
+
     // 0xFFFF (respawn) and 0xFE00+ (indirect exit codes) are resolved by the game later.
     if (nextEntranceIndex >= 0xFE00)
       return nextEntranceIndex;
 
     const u16 base = nextEntranceIndex & 0xFFF0;
-    if (GetContext().gctx->scene == game::SceneId::Grottos && Entrance_SetGrottoReturn(base))
-      return 0xFFFF;
-
     // Song of Time and new cycles also lead here, and have to stay in South Clock Town. So does
     // leaving the tower after waking up inside it.
     if (base == CLOCK_TOWER_EXIT &&
@@ -81,8 +97,7 @@ namespace rnd {
         continue;
 
       SaveFile_SetEntranceDiscovered(entry.trackerRow);
-      u16 replacement = entry.override;
-      enteredClockTowerByDoor = replacement == CLOCK_TOWER_DOOR;
+      u16 replacement = Entrance_Resolve(entry.override);
       if ((replacement >> 9) == (nextEntranceIndex >> 9))
         replacement |= nextEntranceIndex & 0xF;
 #if defined ENABLE_DEBUG || defined DEBUG_PRINT
@@ -91,6 +106,11 @@ namespace rnd {
       return replacement;
     }
     return nextEntranceIndex;
+  }
+
+  u16 Entrance_OverrideExitList(u16 nextEntranceIndex) {
+    const u16 entrance = Entrance_OverrideNextIndex(nextEntranceIndex);
+    return isReturningToHole ? 0xFFFF : entrance;
   }
 
   static const GrottoOverride* Entrance_FindGrotto(u16 entrance, u8 data) {
@@ -106,6 +126,7 @@ namespace rnd {
   }
 
   void Entrance_OverrideGrotto(game::act::Actor* hole, game::GlobalContext* gctx) {
+    grottoDoorExit = 0;
     // These holes take their destination from the scene's exit list, such as the Deku Playground's.
     const bool isSceneExit = (hole->params & 0x300) == 0x300;
     const u16 entrance = gctx->next_entrance;
@@ -124,7 +145,7 @@ namespace rnd {
       returnPoint.yaw = hole->initial_pos.rot.y;
     }
     returnPoint.data = grotto->overrideData;
-    gctx->next_entrance = grotto->override;
+    gctx->next_entrance = Entrance_Resolve(grotto->override);
     SaveFile_SetEntranceDiscovered(grotto->trackerRow);
 #if defined ENABLE_DEBUG || defined DEBUG_PRINT
     rnd::util::Print("%s: %#06x -> %#06x\n", __func__, entrance, gctx->next_entrance);
@@ -202,7 +223,7 @@ namespace rnd {
     if (boss < 0 || rBlueWarpOverrides[boss] == 0 || gctx->next_entrance == 0xCC00)
       return;
 
-    gctx->next_entrance = rBlueWarpOverrides[boss];
+    gctx->next_entrance = Entrance_Resolve(rBlueWarpOverrides[boss]);
     // The vanilla destination may have queued its region's clear cutscene.
     game::GetCommonData().next_cutscene_index = 0xFFEF;
 #if defined ENABLE_DEBUG || defined DEBUG_PRINT
@@ -225,7 +246,7 @@ namespace rnd {
     else if (lair == game::SceneId::GyorgLair)
       cdata.save.week_event_reg_55.WEEKEVENTREG_CLEARED_GREAT_BAY_TEMPLE = 1;
 
-    gctx->next_entrance = rBlueWarpOverrides[boss];
+    gctx->next_entrance = Entrance_Resolve(rBlueWarpOverrides[boss]);
     cdata.next_cutscene_index = 0;
     gctx->field_C529_one_to_clear_input = 0x14;
     gctx->transitionType = 3;

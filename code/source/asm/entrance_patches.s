@@ -13,7 +13,7 @@ patch_AdjustMoonEntryRequirements:
 .section .patch_ExitListNextEntrance
 .global patch_ExitListNextEntrance
 patch_ExitListNextEntrance:
-    bl hook_ExitListNextEntrance
+    bl hook_ExitListTransition
 
 .section .patch_ExitListIndirectEntrance
 .global patch_ExitListIndirectEntrance

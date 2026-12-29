@@ -33,6 +33,16 @@ hook_ExitListNextEntrance:
     pop {r1-r12, lr}
     bx lr
 
+.global hook_ExitListTransition
+hook_ExitListTransition:
+    push {r1-r12, lr}
+    sub sp,sp,#0x4
+    ldrh r0,[r0,#0x0]
+    bl Entrance_OverrideExitList
+    add sp,sp,#0x4
+    pop {r1-r12, lr}
+    bx lr
+
 .global hook_GreatBayTempleExitNextEntrance
 hook_GreatBayTempleExitNextEntrance:
     push {r1-r12, lr}
