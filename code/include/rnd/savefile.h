@@ -7,10 +7,10 @@
 #include "z3d/z3DVec.h"
 
 // Increment the version number whenever the ExtSaveData structure is changed
-#define EXTSAVEDATA_VERSION 32
+#define EXTSAVEDATA_VERSION 33
 #define SAVEFILE_SCENES_DISCOVERED_IDX_COUNT 4
 #define SAVEFILE_SPOILER_ITEM_MAX 512
-#define SAVEFILE_ENTRANCES_MAX 128
+#define SAVEFILE_ENTRANCES_MAX 160
 
 namespace rnd {
   // Inventory slot 10 holds the Magic Bean item; its stack count lives in item_counts[15].
