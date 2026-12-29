@@ -57,6 +57,10 @@ SECTIONS{
     *(.patch_ExtendedObjectClear)
   }
 
+  .patch_KeepRidingEpona 0x15E334 : {
+    *(.patch_KeepRidingEpona)
+  }
+
   .patch_PostActorCalc 0x174E08 : {
     *(.patch_PostActorCalc)
   }

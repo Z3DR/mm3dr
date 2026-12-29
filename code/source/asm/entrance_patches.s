@@ -69,3 +69,8 @@ patch_MusicBoxHouseExit:
 .global patch_GrottoEntrance
 patch_GrottoEntrance:
     bl hook_GrottoEntrance
+
+.section .patch_KeepRidingEpona
+.global patch_KeepRidingEpona
+patch_KeepRidingEpona:
+    bl hook_KeepRidingEpona

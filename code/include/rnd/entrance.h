@@ -35,7 +35,7 @@ namespace rnd {
   };
   static_assert(sizeof(GrottoReturn) == 0x10);
 
-#define ENTRANCE_TRACKER_STRING_SIZE 6144
+#define ENTRANCE_TRACKER_STRING_SIZE 8192
   struct EntranceTrackerRow {
     u16 doorStrOffset;
     u16 leadsToStrOffset;
@@ -61,5 +61,6 @@ namespace rnd {
   void Entrance_OverrideGrotto(game::act::Actor* hole, game::GlobalContext* gctx);
   void Entrance_OverrideBlueWarp(void);
   s32 Entrance_OverrideGiantsChamberExit(s32 lairScene);
+  s32 Entrance_KeepRidingEpona(s32 isRiding);
   }
 }  // namespace rnd

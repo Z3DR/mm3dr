@@ -131,6 +131,58 @@ namespace rnd {
 #endif
   }
 
+  static bool Entrance_CanArriveOnEpona(u16 entrance) {
+    switch (entrance & 0xFFF0) {
+    // Termina Field
+    case 0x5410:
+    case 0x5420:
+    case 0x5430:
+    case 0x5440:
+    case 0x5450:
+    // Road to Southern Swamp and Southern Swamp
+    case 0x7A00:
+    case 0x7A10:
+    case 0x8400:
+    case 0x0C00:
+    // Path to Mountain Village
+    case 0x3200:
+    // Great Bay Coast and Zora Cape
+    case 0x6800:
+    case 0x6810:
+    case 0x6A00:
+    // Road to Ikana
+    case 0xA000:
+    // Milk Road, Romani Ranch and Gorman Track
+    case 0x3E00:
+    case 0x3E10:
+    case 0x3E20:
+    case 0x3E30:
+    case 0x3E50:
+    case 0x3E60:
+    case 0x6400:
+    case 0xCE00:
+    case 0xCE10:
+    case 0xCE20:
+    case 0xCE30:
+    case 0xCE40:
+    case 0xCE50:
+      return true;
+    default:
+      return false;
+    }
+  }
+
+  // The game puts Link back on Epona in any scene, even those that don't support her.
+  s32 Entrance_KeepRidingEpona(s32 isRiding) {
+    if (isRiding == 0 || Entrance_IsListEnd(rEntranceOverrides[0]) ||
+        Entrance_CanArriveOnEpona(game::GetCommonData().sub1.entrance))
+      return isRiding;
+
+    s32& gHorseIsMounted = *util::GetPointer<s32>(0x68853C);
+    gHorseIsMounted = 0;
+    return 0;
+  }
+
   static s32 Entrance_GetBossIndex(game::SceneId scene) {
     switch (scene) {
     case game::SceneId::GohtLair:

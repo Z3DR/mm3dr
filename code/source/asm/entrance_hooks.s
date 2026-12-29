@@ -113,3 +113,15 @@ hook_GrottoEntrance:
     pop {r0-r12, lr}
     str r0,[r4,#0x250]
     bx lr
+
+.global hook_KeepRidingEpona
+hook_KeepRidingEpona:
+    push {r0,r2-r12, lr}
+    sub sp,sp,#0x4
+    mov r0,r1
+    bl Entrance_KeepRidingEpona
+    mov r1,r0
+    add sp,sp,#0x4
+    pop {r0,r2-r12, lr}
+    cmp r1,#0x0
+    bx lr
