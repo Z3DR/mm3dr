@@ -91,6 +91,12 @@ namespace rnd {
       sOwnFadePending = false;
     }
 
+    // Another timer is in place like Goron singing.
+    if (sOwnFadePending && IsOcarinaPlaybackActive()) {
+      ocarinaMgr.fadeOutTimer = 0;
+      sOwnFadePending = false;
+    }
+
     // Nothing from the skipped song may outlive into the next session: the fade would reset it,
     // and a still-running playback mutes the player's notes and feeds the song check.
     if (IsNewOcarinaSessionActive()) {
