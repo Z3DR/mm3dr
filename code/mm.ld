@@ -599,6 +599,14 @@ SECTIONS{
     *(.patch_RemoveGoronMaskCheckDarmani)
   }
 
+  .patch_RemoveMoonChild 0x2E0ECC : {
+    *(.patch_RemoveMoonChild)
+  }
+
+  .patch_KeepTrialChildMasks 0x2E1170 : {
+    *(.patch_KeepTrialChildMasks)
+  }
+
   .patch_EnMa4ExtDataCheckOne 0x2E3784 : {
     *(.patch_EnMa4ExtDataCheckOne)
   }
@@ -611,12 +619,20 @@ SECTIONS{
     *(.patch_EnMa4ExtDataCheckTwo)
   }
 
+  .patch_CountGivenMasks 0x2F217C : {
+    *(.patch_CountGivenMasks)
+  }
+
   .patch_FixFDObservatoryText 0x30A3B0 : {
     *(.patch_FixFDObservatoryText)
   }
 
   .patch_FixFDObservatoryTextTwo 0x30A4A0 : {
     *(.patch_FixFDObservatoryTextTwo)
+  }
+
+  .patch_GiveMaskToMoonChild 0x30F2C4 : {
+    *(.patch_GiveMaskToMoonChild)
   }
 
   .patch_EnJsSoftlockOnCustomText 0x30FABC : {
@@ -801,6 +817,10 @@ SECTIONS{
     *(.patch_DoNotDeleteKafeiGearItem)
   }
 
+  .patch_GiveMaskToTrialChild 0x3EB538 : {
+    *(.patch_GiveMaskToTrialChild)
+  }
+
   .patch_TingleCheckClocktownMapTwo 0x3F5F00 : {
     *(.patch_TingleCheckClocktownMapTwo)
   }
@@ -923,6 +943,10 @@ SECTIONS{
 
   .patch_CheckMasksOnMoon 0x46AA48 : {
     *(.patch_CheckMasksOnMoon)
+  }
+
+  .patch_CountGiveableMasks 0x46AA50 : {
+    *(.patch_CountGiveableMasks)
   }
 
   .patch_CouplesMaskGiveItem 0x46E228 : {

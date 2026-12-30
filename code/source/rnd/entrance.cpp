@@ -114,6 +114,16 @@ namespace rnd {
     return entrance;
   }
 
+  bool Entrance_IsShuffled(u16 entrance) {
+    for (const EntranceOverride& entry : rEntranceOverrides) {
+      if (Entrance_IsListEnd(entry))
+        return false;
+      if (entry.index == entrance)
+        return true;
+    }
+    return false;
+  }
+
   u16 Entrance_OverrideNextIndex(u16 nextEntranceIndex) {
     isReturningToHole = false;
     const bool isInGrotto = GetContext().gctx->scene == game::SceneId::Grottos;

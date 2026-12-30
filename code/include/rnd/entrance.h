@@ -66,14 +66,15 @@ namespace rnd {
 #define BLUE_WARP_OVERRIDES_COUNT 4
   extern u16 rBlueWarpOverrides[BLUE_WARP_OVERRIDES_COUNT];
 
-  void Entrance_Init(void);
-  u16 Entrance_OverrideNextIndex(u16 nextEntranceIndex);
-  u16 Entrance_OverrideExitList(u16 nextEntranceIndex);
+  void Entrance_Init();
+  u16 Entrance_OverrideNextIndex(u16);
+  u16 Entrance_OverrideExitList(u16);
   void Entrance_EnteredLocation(u16);
-  void Entrance_Update(game::GlobalContext* gctx);
-  void Entrance_OverrideGrotto(game::act::Actor* hole, game::GlobalContext* gctx);
-  void Entrance_OverrideBlueWarp(void);
-  s32 Entrance_OverrideGiantsChamberExit(s32 lairScene);
-  s32 Entrance_KeepRidingEpona(s32 isRiding);
+  bool Entrance_IsShuffled(u16);
+  void Entrance_Update(game::GlobalContext*);
+  void Entrance_OverrideGrotto(game::act::Actor*, game::GlobalContext*);
+  void Entrance_OverrideBlueWarp();
+  s32 Entrance_OverrideGiantsChamberExit(s32);
+  s32 Entrance_KeepRidingEpona(s32);
   }
 }  // namespace rnd

@@ -18,5 +18,10 @@ namespace rnd {
   u16 En_Js_CurrentMasksInInventory();
   u16 En_Js_CheckVictoryRequirements();
   bool En_Js_IsCustomTerminalText(game::GlobalContext*);
+  s32 En_Js_CountGivenMasks(u32);
+  s32 En_Js_CountGiveableMasks(s32, u32);
+  bool En_Js_GiveMask(u32, u32);
+  bool En_Js_ShouldRemoveMoonChild(u32);
+  bool En_Js_ShouldKeepMasks(u32);
   }
 }  // namespace rnd
