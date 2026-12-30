@@ -483,6 +483,10 @@ SECTIONS{
     *(.patch_DekuPlaygroundExitNextEntrance)
   }
 
+  .patch_MoonChildExit 0x2ABE68 : {
+    *(.patch_MoonChildExit)
+  }
+
   .patch_FasterBlockMovement 0x2AC634 : {
     *(.patch_FasterBlockMovement)
   }
@@ -619,10 +623,6 @@ SECTIONS{
     *(.patch_EnJsSoftlockOnCustomText)
   }
 
-  .patch_MoonChildExit 0x30FEF4 : {
-    *(.patch_MoonChildExit)
-  }
-
   .patch_SaveExtDataOnOwl 0x317004 : {
     *(.patch_SaveExtDataOnOwl)
   }
@@ -704,6 +704,10 @@ SECTIONS{
   /* .patch_DmChar05GoronInit 0x3C6D70 : {
     *(.patch_DmChar05GoronInit)
   } */
+
+  .patch_TrialChildExit 0x384CE0 : {
+    *(.patch_TrialChildExit)
+  }
 
   .patch_OverrideRemainSpawn 0x389E7C : {
     *(.patch_OverrideRemainSpawn)

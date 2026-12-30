@@ -75,6 +75,11 @@ patch_AveilExit:
 patch_MoonChildExit:
     bl hook_MoonChildExit
 
+.section .patch_TrialChildExit
+.global patch_TrialChildExit
+patch_TrialChildExit:
+    bl hook_TrialChildExit
+
 .section .patch_PirateGuardExit
 .global patch_PirateGuardExit
 patch_PirateGuardExit:
