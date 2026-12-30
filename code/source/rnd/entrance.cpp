@@ -8,6 +8,7 @@ namespace rnd {
   static constexpr u16 GENERIC_GROTTO = 0x1440;
   static constexpr u16 CLOCK_TOWER_DOOR = 0xC010;
   static constexpr u16 CLOCK_TOWER_EXIT = 0xD800;
+  static constexpr u16 THE_MOON = 0xC800;
   static constexpr u16 WOODFALL_FROM_SWAMP = 0x8600;
   static constexpr u16 WOODFALL_FROM_TEMPLE = 0x8610;
 
@@ -74,7 +75,23 @@ namespace rnd {
     return hole.entrance;
   }
 
-  // Converts GROTTO_INDEX and GROTTO_RETURN_INDEX values to game entrances.
+  // All four trials exit to THE_MOON, so the scene tells them apart.
+  static u16 Entrance_GetTrialExit(game::SceneId scene) {
+    switch (scene) {
+    case game::SceneId::DekuTrial:
+      return TRIAL_EXIT_INDEX;
+    case game::SceneId::GoronTrial:
+      return TRIAL_EXIT_INDEX + 0x10;
+    case game::SceneId::ZoraTrial:
+      return TRIAL_EXIT_INDEX + 0x20;
+    case game::SceneId::LinkTrial:
+      return TRIAL_EXIT_INDEX + 0x30;
+    default:
+      return THE_MOON;
+    }
+  }
+
+  // Converts GROTTO_INDEX, GROTTO_RETURN_INDEX and TRIAL_EXIT_INDEX values to game entrances.
   static u16 Entrance_Resolve(u16 entrance) {
     enteredClockTowerByDoor = entrance == CLOCK_TOWER_DOOR;
     if (entrance >= GROTTO_RETURN_INDEX && entrance < GROTTO_RETURN_INDEX + GROTTOS_COUNT)
@@ -87,6 +104,9 @@ namespace rnd {
       return grotto.entrance;
     }
 
+    if (entrance >= TRIAL_EXIT_INDEX && entrance < TRIAL_EXIT_INDEX + 0x40)
+      return THE_MOON;
+
     // The temple is under the poison water until the player raises it.
     if (entrance == WOODFALL_FROM_TEMPLE &&
         !game::GetCommonData().save.week_event_reg_20.WEEKEVENTREG_WOODFALL_TEMPLE_RAISED)
@@ -98,13 +118,15 @@ namespace rnd {
     isReturningToHole = false;
     const bool isInGrotto = GetContext().gctx->scene == game::SceneId::Grottos;
     if (nextEntranceIndex == 0xFFFF && isInGrotto && grottoDoorExit != 0)
-      return grottoDoorExit;
+      return Entrance_Resolve(grottoDoorExit);
 
     // 0xFFFF (respawn) and 0xFE00+ (indirect exit codes) are resolved by the game later.
     if (nextEntranceIndex >= 0xFE00)
       return nextEntranceIndex;
 
-    const u16 base = nextEntranceIndex & 0xFFF0;
+    u16 base = nextEntranceIndex & 0xFFF0;
+    if (base == THE_MOON)
+      base = Entrance_GetTrialExit(GetContext().gctx->scene);
     // Song of Time and new cycles also lead here, and have to stay in South Clock Town. So does
     // leaving the tower after waking up inside it.
     if (base == CLOCK_TOWER_EXIT &&

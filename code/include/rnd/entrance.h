@@ -9,6 +9,7 @@ namespace rnd {
   // Indexes the game doesn't have. Add a grotto's number to enter it or to return to its hole.
 #define GROTTO_INDEX 0xE000
 #define GROTTO_RETURN_INDEX 0xE100
+#define TRIAL_EXIT_INDEX 0xE200
 
   struct EntranceOverride {
     u16 index;       // Vanilla entrance

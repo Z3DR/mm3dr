@@ -139,6 +139,17 @@ hook_AveilExit:
     cmp r2,r4
     bx lr
 
+.global hook_MoonChildExit
+hook_MoonChildExit:
+    push {r0,r2-r12, lr}
+    sub sp,sp,#0x4
+    ldrh r0,[r12,r1]
+    bl Entrance_OverrideNextIndex
+    mov r1,r0
+    add sp,sp,#0x4
+    pop {r0,r2-r12, lr}
+    bx lr
+
 .global hook_GrottoEntrance
 hook_GrottoEntrance:
     push {r0-r12, lr}

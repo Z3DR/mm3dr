@@ -70,6 +70,11 @@ patch_MusicBoxHouseExit:
 patch_AveilExit:
     bl hook_AveilExit
 
+.section .patch_MoonChildExit
+.global patch_MoonChildExit
+patch_MoonChildExit:
+    bl hook_MoonChildExit
+
 .section .patch_PirateGuardExit
 .global patch_PirateGuardExit
 patch_PirateGuardExit:
