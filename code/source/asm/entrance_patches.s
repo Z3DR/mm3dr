@@ -13,7 +13,7 @@ patch_AdjustMoonEntryRequirements:
 .section .patch_ExitListNextEntrance
 .global patch_ExitListNextEntrance
 patch_ExitListNextEntrance:
-    bl hook_ExitListNextEntrance
+    bl hook_ExitListTransition
 
 .section .patch_ExitListIndirectEntrance
 .global patch_ExitListIndirectEntrance
@@ -65,7 +65,37 @@ patch_ClosingTimeExit:
 patch_MusicBoxHouseExit:
     bl hook_MusicBoxHouseExit
 
+.section .patch_AveilExit
+.global patch_AveilExit
+patch_AveilExit:
+    bl hook_AveilExit
+
+.section .patch_MoonChildExit
+.global patch_MoonChildExit
+patch_MoonChildExit:
+    bl hook_MoonChildExit
+
+.section .patch_TrialChildExit
+.global patch_TrialChildExit
+patch_TrialChildExit:
+    bl hook_TrialChildExit
+
+.section .patch_PirateGuardExit
+.global patch_PirateGuardExit
+patch_PirateGuardExit:
+    bl hook_PirateGuardExit
+
+.section .patch_PirateGuardChaseExit
+.global patch_PirateGuardChaseExit
+patch_PirateGuardChaseExit:
+    bl hook_PirateGuardExit
+
 .section .patch_GrottoEntrance
 .global patch_GrottoEntrance
 patch_GrottoEntrance:
     bl hook_GrottoEntrance
+
+.section .patch_KeepRidingEpona
+.global patch_KeepRidingEpona
+patch_KeepRidingEpona:
+    bl hook_KeepRidingEpona

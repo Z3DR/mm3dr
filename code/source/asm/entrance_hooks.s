@@ -33,6 +33,16 @@ hook_ExitListNextEntrance:
     pop {r1-r12, lr}
     bx lr
 
+.global hook_ExitListTransition
+hook_ExitListTransition:
+    push {r1-r12, lr}
+    sub sp,sp,#0x4
+    ldrh r0,[r0,#0x0]
+    bl Entrance_OverrideExitList
+    add sp,sp,#0x4
+    pop {r1-r12, lr}
+    bx lr
+
 .global hook_GreatBayTempleExitNextEntrance
 hook_GreatBayTempleExitNextEntrance:
     push {r1-r12, lr}
@@ -104,6 +114,52 @@ hook_ActorExitListNextEntrance:
     pop {r0,r2-r12, lr}
     bx lr
 
+@ Guards skip the exit when it already is the next entrance, so override it before they compare.
+.global hook_PirateGuardExit
+hook_PirateGuardExit:
+    push {r0-r1,r3-r12, lr}
+    sub sp,sp,#0x4
+    cpy r0,r2
+    bl Entrance_OverrideNextIndex
+    cpy r2,r0
+    add sp,sp,#0x4
+    pop {r0-r1,r3-r12, lr}
+    cmp r2,r3
+    bx lr
+
+.global hook_AveilExit
+hook_AveilExit:
+    push {r0-r1,r3-r12, lr}
+    sub sp,sp,#0x4
+    cpy r0,r2
+    bl Entrance_OverrideNextIndex
+    cpy r2,r0
+    add sp,sp,#0x4
+    pop {r0-r1,r3-r12, lr}
+    cmp r2,r4
+    bx lr
+
+.global hook_MoonChildExit
+hook_MoonChildExit:
+    push {r0,r2-r12, lr}
+    sub sp,sp,#0x4
+    ldrh r0,[r3,r1]
+    bl Entrance_OverrideNextIndex
+    mov r1,r0
+    add sp,sp,#0x4
+    pop {r0,r2-r12, lr}
+    bx lr
+
+.global hook_TrialChildExit
+hook_TrialChildExit:
+    push {r1-r12, lr}
+    sub sp,sp,#0x4
+    ldrh r0,[r1,r0]
+    bl Entrance_OverrideNextIndex
+    add sp,sp,#0x4
+    pop {r1-r12, lr}
+    bx lr
+
 .global hook_GrottoEntrance
 hook_GrottoEntrance:
     push {r0-r12, lr}
@@ -112,4 +168,16 @@ hook_GrottoEntrance:
     bl Entrance_OverrideGrotto
     pop {r0-r12, lr}
     str r0,[r4,#0x250]
+    bx lr
+
+.global hook_KeepRidingEpona
+hook_KeepRidingEpona:
+    push {r0,r2-r12, lr}
+    sub sp,sp,#0x4
+    mov r0,r1
+    bl Entrance_KeepRidingEpona
+    mov r1,r0
+    add sp,sp,#0x4
+    pop {r0,r2-r12, lr}
+    cmp r1,#0x0
     bx lr

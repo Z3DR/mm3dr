@@ -7,10 +7,10 @@
 #include "z3d/z3DVec.h"
 
 // Increment the version number whenever the ExtSaveData structure is changed
-#define EXTSAVEDATA_VERSION 31
+#define EXTSAVEDATA_VERSION 34
 #define SAVEFILE_SCENES_DISCOVERED_IDX_COUNT 4
 #define SAVEFILE_SPOILER_ITEM_MAX 512
-#define SAVEFILE_ENTRANCES_MAX 96
+#define SAVEFILE_ENTRANCES_MAX 160
 
 namespace rnd {
   // Inventory slot 10 holds the Magic Bean item; its stack count lives in item_counts[15].
@@ -238,8 +238,9 @@ namespace rnd {
     BoatRideRegister boatRides;
     float storedCameraMultiplier;
     s32 bonkCounter;
-    u32 hitCounter;  // Times user has been damaged.
-    s32 dmgCounter;  // Amount of hearts damaged. Allows for a total heart down to the 16th.
+    u32 hitCounter;         // Times user has been damaged.
+    s32 dmgCounter;         // Amount of hearts damaged. Allows for a total heart down to the 16th.
+    u32 moonMasksGiven[8];  // Masks each Moon child was given in any cycle.
   } ExtSaveData;
 
   extern "C" ExtSaveData gExtSaveData;

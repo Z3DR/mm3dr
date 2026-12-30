@@ -74,4 +74,12 @@ namespace game {
     rnd::util::GetPointer<void(game::GlobalContext*, game::ActorLists*)>(0x4E0974)(gctx, &gctx->actors);
   }
 
+  void TriggerCutsceneChange(game::GlobalContext* gctx) {
+    rnd::util::GetPointer<void(game::GlobalContext*)>(0x22A7F8)(gctx);
+  }
+
+  void SetSub13sRespawn(game::GlobalContext* gctx, int param2, int param3) {
+    rnd::util::GetPointer<void(game::GlobalContext*, int, int)>(0x226EA8)(gctx, param2, param3);
+  }
+
 }  // namespace game
