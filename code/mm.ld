@@ -639,10 +639,6 @@ SECTIONS{
     *(.patch_EnJsSoftlockOnCustomText)
   }
 
-  .patch_MoonChildExit 0x30FEF4 : {
-    *(.patch_MoonChildExit)
-  }
-
   .patch_SaveExtDataOnOwl 0x317004 : {
     *(.patch_SaveExtDataOnOwl)
   }
