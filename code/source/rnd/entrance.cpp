@@ -122,7 +122,7 @@ namespace rnd {
       if (entry.index == entrance)
         return true;
     }
-    return entrance;
+    return false;
   }
 
   u16 Entrance_OverrideNextIndex(u16 nextEntranceIndex) {
