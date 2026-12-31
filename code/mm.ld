@@ -523,6 +523,10 @@ SECTIONS{
     *(.patch_KotakeMushroomSale)
   }
 
+  .patch_PirateFighterExit 0x2C6D00 : {
+    *(.patch_PirateFighterExit)
+  }
+
   .patch_CheckIfLinkIsFD 0x2C91D4 : {
     *(.patch_CheckIfLinkIsFD)
   }

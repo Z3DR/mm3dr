@@ -90,6 +90,11 @@ patch_PirateGuardExit:
 patch_PirateGuardChaseExit:
     bl hook_PirateGuardExit
 
+.section .patch_PirateFighterExit
+.global patch_PirateFighterExit
+patch_PirateFighterExit:
+    bl hook_ExitListNextEntrance
+
 .section .patch_GrottoEntrance
 .global patch_GrottoEntrance
 patch_GrottoEntrance:

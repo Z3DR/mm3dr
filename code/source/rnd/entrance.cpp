@@ -25,6 +25,7 @@ namespace rnd {
       {game::SceneId::PirateFortressExterior, game::ItemId::ZoraMask, -3600, -2790, 2080, 2690, 0x6850},
       {game::SceneId::GreatBayCoast, game::ItemId::ZoraMask, -302, -70, -3436, -3150, 0x7000},
       {game::SceneId::PinnacleRock, game::ItemId::ZoraMask, 6240, 9799, -600, 600, 0x6830},
+      {game::SceneId::PirateFortressInterior, game::ItemId::ZoraMask, -940, 0, 1920, 2200, 0x7020},
   };
 
   static bool enteredClockTowerByDoor = false;
