@@ -9,6 +9,10 @@ namespace rnd {
   static constexpr u16 CLOCK_TOWER_DOOR = 0xC010;
   static constexpr u16 CLOCK_TOWER_EXIT = 0xD800;
   static constexpr u16 THE_MOON = 0xC800;
+  static constexpr u16 PIRATE_ROOM_FIRST_DOOR = 0x4000;
+  static constexpr u16 PIRATE_ROOM_LAST_DOOR = 0x4070;
+  static constexpr u16 PIRATE_ROOM_FIRST_EXIT = 0x2210;
+  static constexpr u16 PIRATE_CAUGHT_EXIT = 0x7040;
   static constexpr u16 WOODFALL_FROM_SWAMP = 0x8600;
   static constexpr u16 WOODFALL_FROM_TEMPLE = 0x8610;
 
@@ -125,6 +129,15 @@ namespace rnd {
     return false;
   }
 
+  // In a shuffled pirate room, pirates throw the player out of the door they came in by.
+  static u16 Entrance_GetPirateCaughtExit() {
+    const u16 entrance = game::GetCommonData().sub1.entrance & 0xFFF0;
+    if (entrance < PIRATE_ROOM_FIRST_DOOR || entrance > PIRATE_ROOM_LAST_DOOR)
+      return PIRATE_CAUGHT_EXIT;
+    const u16 exit = PIRATE_ROOM_FIRST_EXIT + (entrance - PIRATE_ROOM_FIRST_DOOR);
+    return Entrance_IsShuffled(exit) ? exit : PIRATE_CAUGHT_EXIT;
+  }
+
   u16 Entrance_OverrideNextIndex(u16 nextEntranceIndex) {
     isReturningToHole = false;
     const bool isInGrotto = GetContext().gctx->scene == game::SceneId::Grottos;
@@ -138,6 +151,8 @@ namespace rnd {
     u16 base = nextEntranceIndex & 0xFFF0;
     if (base == THE_MOON)
       base = Entrance_GetTrialExit(GetContext().gctx->scene);
+    if (base == PIRATE_CAUGHT_EXIT)
+      base = Entrance_GetPirateCaughtExit();
     // Song of Time and new cycles also lead here, and have to stay in South Clock Town. So does
     // leaving the tower after waking up inside it.
     if (base == CLOCK_TOWER_EXIT &&
